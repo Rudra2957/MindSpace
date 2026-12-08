@@ -1,2402 +1,409 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MindGrid — Brain Training Arena</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#090d1b">
+<title>MindSpace Recall Lab</title>
 <style>
-:root {
-  --bg: #050814;
-  --surface: rgba(13, 20, 42, 0.78);
-  --surface-strong: rgba(16, 25, 52, 0.94);
-  --border: rgba(94, 234, 212, 0.2);
-  --border-bright: rgba(0, 240, 255, 0.55);
-  --cyan: #00f0ff;
-  --violet: #a855f7;
-  --emerald: #10b981;
-  --amber: #f59e0b;
-  --rose: #f43f5e;
-  --blue: #3b82f6;
-  --text: #e2e8f0;
-  --muted: #94a3b8;
-  --font-display: 'Orbitron', sans-serif;
-  --font-body: 'Space Grotesk', system-ui, sans-serif;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
-html, body {
-  min-height: 100vh;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-body);
-  overflow-x: hidden;
-}
-#neuralCanvas {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-  pointer-events: none;
-}
-.app-shell {
-  position: relative;
-  z-index: 1;
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 16px 20px 60px;
-}
-.navbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding: 12px 18px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  backdrop-filter: blur(16px);
-  margin-bottom: 24px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-}
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-}
-.brand-orb {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, var(--cyan), var(--violet));
-  display: grid;
-  place-items: center;
-  font-family: var(--font-display);
-  font-weight: 900;
-  color: #040711;
-  box-shadow: 0 0 18px rgba(0, 240, 255, 0.45);
-}
-.brand-title {
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-size: 1.05rem;
-  letter-spacing: 1.8px;
-  background: linear-gradient(90deg, #fff, var(--cyan));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-.brand-sub {
-  font-size: 0.68rem;
-  letter-spacing: 2px;
-  color: var(--muted);
-  text-transform: uppercase;
-}
-.nav-tabs {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.nav-btn {
-  background: transparent;
-  border: 1px solid transparent;
-  color: var(--muted);
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: 0.88rem;
-  padding: 8px 14px;
-  border-radius: 10px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-.nav-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.05); }
-.nav-btn.active {
-  color: var(--cyan);
-  background: rgba(0, 240, 255, 0.12);
-  border-color: rgba(0, 240, 255, 0.35);
-  box-shadow: 0 0 14px rgba(0, 240, 255, 0.15);
-}
-.nav-controls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.icon-btn {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--border);
-  color: var(--text);
-  padding: 7px 11px;
-  border-radius: 10px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-.icon-btn:hover { border-color: var(--cyan); color: var(--cyan); }
-.icon-btn.active {
-  background: rgba(168, 85, 247, 0.2);
-  border-color: var(--violet);
-  color: #e9d5ff;
-}
-.callsign-pill {
-  background: rgba(0, 240, 255, 0.08);
-  border: 1px solid rgba(0, 240, 255, 0.3);
-  color: var(--cyan);
-  padding: 7px 12px;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  cursor: pointer;
-  letter-spacing: 0.5px;
-}
-.view { display: none; animation: fadeIn 0.28s ease; }
-.view.active { display: block; }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-.hero-panel {
-  display: grid;
-  grid-template-columns: 1.5fr 1fr;
-  gap: 20px;
-  background: linear-gradient(135deg, rgba(13, 25, 56, 0.85), rgba(34, 15, 62, 0.78));
-  border: 1px solid var(--border-bright);
-  border-radius: 22px;
-  padding: 26px 28px;
-  backdrop-filter: blur(18px);
-  margin-bottom: 24px;
-  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45), inset 0 0 40px rgba(0, 240, 255, 0.05);
-}
-.hero-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.74rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 1.8px;
-  color: var(--cyan);
-  background: rgba(0, 240, 255, 0.1);
-  border: 1px solid rgba(0, 240, 255, 0.3);
-  padding: 5px 12px;
-  border-radius: 999px;
-  margin-bottom: 12px;
-}
-.hero-title {
-  font-family: var(--font-display);
-  font-size: clamp(1.5rem, 3vw, 2.3rem);
-  font-weight: 900;
-  line-height: 1.15;
-  margin-bottom: 10px;
-}
-.hero-desc {
-  color: var(--muted);
-  font-size: 0.96rem;
-  line-height: 1.55;
-  margin-bottom: 18px;
-  max-width: 560px;
-}
-.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
-.btn {
-  border: none;
-  border-radius: 12px;
-  padding: 11px 20px;
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 0.92rem;
-  cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-.btn:active { transform: scale(0.97); }
-.btn-primary {
-  background: linear-gradient(135deg, var(--cyan), #38bdf8);
-  color: #04101f;
-  box-shadow: 0 0 22px rgba(0, 240, 255, 0.38);
-}
-.btn-primary:hover { box-shadow: 0 0 30px rgba(0, 240, 255, 0.65); transform: translateY(-1px); }
-.btn-violet {
-  background: linear-gradient(135deg, var(--violet), #ec4899);
-  color: #fff;
-  box-shadow: 0 0 20px rgba(168, 85, 247, 0.38);
-}
-.btn-violet:hover { box-shadow: 0 0 28px rgba(168, 85, 247, 0.6); transform: translateY(-1px); }
-.btn-ghost {
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--text);
-  border: 1px solid var(--border);
-}
-.btn-ghost:hover { border-color: var(--cyan); color: var(--cyan); }
-.bpi-card {
-  background: rgba(6, 10, 24, 0.72);
-  border: 1px solid rgba(168, 85, 247, 0.35);
-  border-radius: 18px;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-.bpi-label {
-  font-size: 0.75rem;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.bpi-value {
-  font-family: var(--font-display);
-  font-size: 2.8rem;
-  font-weight: 900;
-  background: linear-gradient(90deg, var(--cyan), var(--violet));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  line-height: 1.1;
-  margin: 6px 0;
-}
-.bpi-bar {
-  height: 8px;
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 999px;
-  overflow: hidden;
-  margin: 10px 0 14px;
-}
-.bpi-fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--cyan), var(--violet), var(--rose));
-  border-radius: 999px;
-  transition: width 0.5s ease;
-}
-.bpi-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  text-align: center;
-}
-.mini-stat {
-  background: rgba(255, 255, 255, 0.04);
-  border-radius: 10px;
-  padding: 8px 4px;
-}
-.mini-stat strong { display: block; font-family: var(--font-display); font-size: 0.95rem; color: #fff; }
-.mini-stat span { font-size: 0.7rem; color: var(--muted); }
-.section-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 16px;
-}
-.section-title {
-  font-family: var(--font-display);
-  font-size: 1.05rem;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-}
-.games-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-  gap: 18px;
-}
-.game-card {
-  position: relative;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 20px;
-  backdrop-filter: blur(14px);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 14px;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-  overflow: hidden;
-}
-.game-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: var(--accent, var(--cyan));
-  opacity: 0.85;
-}
-.game-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--accent, var(--cyan));
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
-}
-.game-card-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-}
-.game-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  font-size: 1.35rem;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-}
-.domain-badge {
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--accent, var(--cyan));
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-.game-card h3 {
-  font-family: var(--font-display);
-  font-size: 1.12rem;
-  margin-bottom: 6px;
-}
-.game-card p {
-  font-size: 0.88rem;
-  color: var(--muted);
-  line-height: 1.48;
-}
-.game-card-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
-}
-.best-score-tag { font-size: 0.82rem; color: var(--muted); }
-.best-score-tag strong { color: #fff; font-family: var(--font-display); }
-.stage-wrapper {
-  background: var(--surface-strong);
-  border: 1px solid var(--border-bright);
-  border-radius: 22px;
-  padding: 20px 24px 28px;
-  backdrop-filter: blur(18px);
-  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
-  position: relative;
-}
-.stage-hud {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  margin-bottom: 18px;
-}
-.stage-title-group h2 {
-  font-family: var(--font-display);
-  font-size: 1.2rem;
-  color: var(--cyan);
-}
-.stage-title-group span { font-size: 0.8rem; color: var(--muted); }
-.hud-pills {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.hud-pill {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
-  padding: 7px 14px;
-  text-align: center;
-  min-width: 82px;
-}
-.hud-pill span { display: block; font-size: 0.66rem; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
-.hud-pill strong { font-family: var(--font-display); font-size: 1.02rem; color: #fff; }
-.stage-banner {
-  text-align: center;
-  padding: 10px 16px;
-  border-radius: 12px;
-  background: rgba(0, 240, 255, 0.08);
-  border: 1px solid rgba(0, 240, 255, 0.25);
-  color: #e0f2fe;
-  font-weight: 600;
-  font-size: 0.95rem;
-  margin-bottom: 20px;
-  letter-spacing: 0.4px;
-  transition: all 0.2s;
-}
-.stage-banner.warn {
-  background: rgba(168, 85, 247, 0.22);
-  border-color: var(--violet);
-  color: #f3e8ff;
-  box-shadow: 0 0 20px rgba(168, 85, 247, 0.3);
-}
-.stage-banner.danger {
-  background: rgba(244, 63, 94, 0.2);
-  border-color: var(--rose);
-  color: #ffe4e6;
-}
-.stage-banner.success {
-  background: rgba(16, 185, 129, 0.2);
-  border-color: var(--emerald);
-  color: #d1fae5;
-}
-.stage-board {
-  min-height: 360px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-}
-.shake { animation: shakeAnim 0.36s cubic-bezier(.36,.07,.19,.97) both; }
-@keyframes shakeAnim {
-  10%, 90% { transform: translateX(-3px); }
-  20%, 80% { transform: translateX(5px); }
-  30%, 50%, 70% { transform: translateX(-6px); }
-  40%, 60% { transform: translateX(6px); }
-}
-.matrix-grid {
-  display: grid;
-  gap: 10px;
-  width: min(100%, 420px);
-  aspect-ratio: 1;
-}
-.matrix-cell {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 12px;
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-size: 1.35rem;
-  color: #fff;
-  transition: transform 0.14s ease, background 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-}
-.matrix-cell:hover { border-color: rgba(0, 240, 255, 0.5); }
-.matrix-cell.lit {
-  background: radial-gradient(circle, #67e8f9, var(--cyan));
-  border-color: #fff;
-  box-shadow: 0 0 24px rgba(0, 240, 255, 0.75);
-  transform: scale(0.96);
-  color: #04101f;
-}
-.matrix-cell.correct {
-  background: linear-gradient(135deg, #34d399, var(--emerald));
-  border-color: #a7f3d0;
-  box-shadow: 0 0 20px rgba(16, 185, 129, 0.6);
-  color: #022c22;
-}
-.matrix-cell.wrong {
-  background: linear-gradient(135deg, #fb7185, var(--rose));
-  border-color: #fecdd3;
-  box-shadow: 0 0 22px rgba(244, 63, 94, 0.7);
-}
-.matrix-cell.shielded {
-  background: linear-gradient(135deg, rgba(168, 85, 247, 0.35), rgba(0, 240, 255, 0.28));
-  border-color: var(--cyan);
-  box-shadow: 0 0 14px rgba(0, 240, 255, 0.35);
-  color: transparent;
-}
-.matrix-cell.path-head {
-  background: radial-gradient(circle, #fef08a, var(--amber));
-  border-color: #fff;
-  box-shadow: 0 0 28px rgba(245, 158, 11, 0.9);
-  color: #1c1917;
-}
-.matrix-cell.path-trail {
-  background: rgba(245, 158, 11, 0.35);
-  border-color: var(--amber);
-  box-shadow: 0 0 14px rgba(245, 158, 11, 0.4);
-}
-.hex-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 112px);
-  gap: 16px;
-  justify-content: center;
-  padding: 12px 0;
-}
-.hex-pad {
-  width: 112px;
-  height: 122px;
-  clip-path: polygon(50% 0%, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
-  background: rgba(255, 255, 255, 0.08);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-size: 1.15rem;
-  color: rgba(255, 255, 255, 0.85);
-  transition: transform 0.12s ease, filter 0.15s ease, background 0.15s ease;
-  position: relative;
-}
-.hex-pad:hover { filter: brightness(1.25); transform: scale(1.04); }
-.hex-pad.active {
-  transform: scale(1.1);
-  filter: brightness(1.75) drop-shadow(0 0 18px currentColor);
-  color: #050814;
-}
-.vault-grid {
-  display: grid;
-  gap: 10px;
-  width: min(100%, 500px);
-}
-.vault-card {
-  aspect-ratio: 3 / 3.4;
-  perspective: 900px;
-  cursor: pointer;
-}
-.vault-inner {
-  width: 100%;
-  height: 100%;
-  position: relative;
-  transform-style: preserve-3d;
-  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.vault-card.flipped .vault-inner,
-.vault-card.matched .vault-inner { transform: rotateY(180deg); }
-.vault-face {
-  position: absolute;
-  inset: 0;
-  backface-visibility: hidden;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-}
-.vault-front {
-  background: linear-gradient(145deg, rgba(19, 32, 68, 0.95), rgba(11, 18, 40, 0.95));
-  color: rgba(0, 240, 255, 0.45);
-  font-family: var(--font-display);
-  font-size: 1.1rem;
-}
-.vault-back {
-  transform: rotateY(180deg);
-  background: linear-gradient(145deg, rgba(30, 41, 82, 0.98), rgba(17, 24, 52, 0.98));
-  font-size: 2rem;
-  border-color: var(--cyan);
-  box-shadow: inset 0 0 18px rgba(0, 240, 255, 0.2);
-}
-.vault-card.matched .vault-back {
-  border-color: var(--emerald);
-  background: linear-gradient(145deg, rgba(6, 78, 59, 0.9), rgba(16, 185, 129, 0.25));
-  box-shadow: 0 0 16px rgba(16, 185, 129, 0.4);
-}
-.shift-card {
-  width: min(100%, 480px);
-  background: rgba(5, 9, 22, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 18px;
-  padding: 28px 20px;
-  text-align: center;
-}
-.shift-rule {
-  display: inline-block;
-  font-family: var(--font-display);
-  font-size: 0.88rem;
-  letter-spacing: 1.6px;
-  padding: 6px 16px;
-  border-radius: 999px;
-  margin-bottom: 18px;
-  font-weight: 800;
-}
-.shift-rule.ink { background: rgba(0, 240, 255, 0.16); color: var(--cyan); border: 1px solid var(--cyan); }
-.shift-rule.word { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid var(--amber); }
-.shift-word {
-  font-family: var(--font-display);
-  font-size: clamp(2.4rem, 7vw, 3.8rem);
-  font-weight: 900;
-  letter-spacing: 3px;
-  margin: 10px 0 24px;
-  text-shadow: 0 0 26px currentColor;
-}
-.shift-buttons {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
-  gap: 10px;
-  width: min(100%, 540px);
-}
-.shift-btn {
-  padding: 13px 10px;
-  border-radius: 12px;
-  border: 2px solid transparent;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 0.82rem;
-  color: #fff;
-  cursor: pointer;
-  background: rgba(255, 255, 255, 0.06);
-  transition: transform 0.12s, box-shadow 0.15s;
-}
-.shift-btn:hover { transform: translateY(-2px); }
-.timer-track {
-  width: min(100%, 500px);
-  height: 8px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.1);
-  overflow: hidden;
-}
-.timer-fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--emerald), var(--cyan), var(--violet));
-  transition: width 0.1s linear;
-}
-.summary-overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(5, 8, 20, 0.92);
-  backdrop-filter: blur(12px);
-  border-radius: 22px;
-  display: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 28px;
-  text-align: center;
-  z-index: 10;
-  animation: fadeIn 0.25s ease;
-}
-.summary-overlay.active { display: flex; }
-.summary-badge {
-  font-family: var(--font-display);
-  font-size: 0.78rem;
-  letter-spacing: 2px;
-  color: var(--emerald);
-  background: rgba(16, 185, 129, 0.16);
-  border: 1px solid var(--emerald);
-  padding: 5px 14px;
-  border-radius: 999px;
-  margin-bottom: 12px;
-}
-.summary-score {
-  font-family: var(--font-display);
-  font-size: 3.1rem;
-  font-weight: 900;
-  background: linear-gradient(90deg, var(--cyan), var(--violet));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  margin: 4px 0 8px;
-}
-.summary-meta { color: var(--muted); margin-bottom: 22px; font-size: 0.95rem; }
-.summary-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
-.profile-grid {
-  display: grid;
-  grid-template-columns: 1fr 1.2fr;
-  gap: 20px;
-}
-.panel {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 22px;
-  backdrop-filter: blur(14px);
-}
-.radar-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-.callsign-form {
-  display: flex;
-  gap: 10px;
-  margin-top: 12px;
-  width: 100%;
-}
-.text-input {
-  flex: 1;
-  background: rgba(5, 8, 20, 0.8);
-  border: 1px solid var(--border);
-  color: #fff;
-  padding: 10px 14px;
-  border-radius: 10px;
-  font-family: var(--font-body);
-  font-size: 0.95rem;
-  outline: none;
-}
-.text-input:focus { border-color: var(--cyan); }
-.data-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 12px;
-  font-size: 0.9rem;
-}
-.data-table th {
-  text-align: left;
-  color: var(--muted);
-  font-size: 0.74rem;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-.data-table td {
-  padding: 11px 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-}
-.data-table tr.me-row {
-  background: rgba(0, 240, 255, 0.11);
-  color: #fff;
-  font-weight: 700;
-}
-.filter-row {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 16px;
-}
-.gauntlet-steps {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-  margin: 20px 0 24px;
-}
-.gauntlet-step {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 16px;
-  text-align: center;
-}
-.gauntlet-step .step-num {
-  font-family: var(--font-display);
-  font-size: 0.72rem;
-  color: var(--cyan);
-  letter-spacing: 1.5px;
-  margin-bottom: 6px;
-}
-.gauntlet-step h4 { font-family: var(--font-display); font-size: 0.95rem; margin-bottom: 4px; }
-.gauntlet-step p { font-size: 0.8rem; color: var(--muted); }
-@media (max-width: 820px) {
-  .hero-panel, .profile-grid { grid-template-columns: 1fr; }
-  .gauntlet-steps { grid-template-columns: 1fr; }
-  .hex-grid { grid-template-columns: repeat(3, 92px); gap: 10px; }
-  .hex-pad { width: 92px; height: 100px; }
+:root{--bg:#090d1b;--panel:#111a30;--line:#263653;--text:#eef4ff;--muted:#9aabc8;--cyan:#63e6e2;--violet:#a78bfa;--green:#72e6a6;--red:#ff7788;--gold:#ffd477}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 15% 0%,#17264a 0,transparent 40%),radial-gradient(ellipse at 90% 10%,#28204d 0,transparent 34%),var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.wrap{max-width:1100px;margin:auto;padding:28px 20px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:26px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:15px;background:linear-gradient(135deg,var(--cyan),var(--violet));display:grid;place-items:center;color:#081322;font-size:23px;font-weight:900;box-shadow:0 8px 28px #63e6e244}
+.brand h1{font-size:20px;margin:0}
+.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:2px;text-transform:uppercase;margin-top:3px}
+.pill{border:1px solid var(--line);color:var(--muted);border-radius:30px;padding:9px 13px;font-size:12px}
+.hero{padding:28px;border:1px solid #314264;border-radius:24px;background:linear-gradient(115deg,#172847dd,#171b37dd);box-shadow:0 20px 60px #0004;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:240px;height:240px;border-radius:50%;background:#8c7bff18;right:-65px;top:-105px}
+.eyebrow{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+.hero h2{font-size:clamp(28px,5vw,43px);line-height:1.08;margin:12px 0 10px;max-width:650px}
+.hero p{color:#b7c6df;max-width:650px;line-height:1.6;margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px;max-width:520px}
+.stat{background:#0c1528aa;border:1px solid #30415e;border-radius:14px;padding:12px 14px}
+.stat strong{display:block;font-size:22px}
+.stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.section-head{display:flex;align-items:end;justify-content:space-between;margin:30px 2px 14px;gap:12px}
+.section-head h3{margin:0;font-size:18px}
+.section-head span{font-size:12px;color:var(--muted)}
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.game{border:1px solid var(--line);border-radius:19px;padding:20px;background:linear-gradient(145deg,#131f37,#0f172b);transition:.2s}
+.game:hover{transform:translateY(-3px);border-color:#647da9;box-shadow:0 12px 30px #0003}
+.game-icon{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;margin-bottom:14px;background:#63e6e21b}
+.game:nth-child(2) .game-icon{background:#a78bfa22}
+.game:nth-child(3) .game-icon{background:#ff83b522}
+.game:nth-child(4) .game-icon{background:#72e6a622}
+.game h4{margin:0 0 6px;font-size:17px}
+.game p{margin:0 0 15px;color:var(--muted);font-size:13px;line-height:1.5;min-height:39px}
+.meta{display:flex;align-items:center;justify-content:space-between;color:#a9bad6;font-size:11px}
+.play{background:linear-gradient(100deg,var(--cyan),#8cbaff);color:#071522;font-weight:800;padding:9px 15px;border-radius:10px;font-size:12px}
+.game-area{display:none;margin-top:22px;border:1px solid #3b5279;border-radius:22px;padding:22px;background:linear-gradient(145deg,#121e36,#0d1528);min-height:400px}
+.game-area.active{display:block}
+.gamebar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:15px}
+.gamebar h3{margin:0;font-size:20px}
+.gamebar small{color:var(--muted)}
+.metrics{display:flex;gap:8px}
+.metric{padding:8px 11px;background:#091326;border:1px solid var(--line);border-radius:10px;font-size:12px;color:var(--muted)}
+.metric b{color:var(--text);margin-left:4px}
+.stage{min-height:270px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px 8px}
+.instruction{color:var(--muted);font-size:14px;line-height:1.6;max-width:560px;margin:0 auto 20px}
+.big{font-size:clamp(28px,6vw,54px);font-weight:850;letter-spacing:7px;margin:12px 0;color:var(--cyan);text-shadow:0 0 35px #63e6e255}
+.primary{background:linear-gradient(100deg,var(--cyan),#9ba8ff);color:#071522;border-radius:12px;padding:12px 22px;font-weight:850}
+.secondary{background:#1b2a48;color:var(--text);border:1px solid #3b5279;border-radius:11px;padding:10px 15px;font-weight:700}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.answer-row{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:15px}
+.answer-row input{background:#091326;border:1px solid #3b5279;color:var(--text);border-radius:10px;padding:12px 14px;width:min(320px,100%);font-size:17px;text-align:center;letter-spacing:4px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(52px,76px));gap:9px;justify-content:center;margin:12px auto}
+.cell{aspect-ratio:1;border-radius:12px;border:1px solid #334969;background:#1a2947;color:transparent;transition:.15s}
+.cell.lit{background:linear-gradient(135deg,var(--cyan),#8b9dff);box-shadow:0 0 25px #63e6e266;transform:scale(.96)}
+.cell.selected{background:#4c3b80;border-color:var(--violet);color:white}
+.cell.correct{background:#1e805f;border-color:var(--green)}
+.cell.wrong{background:#80394d;border-color:var(--red)}
+.wordchips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:620px}
+.word{background:#1a2947;border:1px solid #3b5279;border-radius:12px;padding:12px 17px;color:var(--text);font-weight:700}
+.word.picked{background:#31466d;border-color:var(--cyan)}
+.feedback{min-height:25px;margin:12px 0;color:var(--gold);font-weight:700;font-size:14px}
+.result{font-size:34px;font-weight:900;color:var(--green);margin:5px}
+.hidden{display:none!important}
+.footer{text-align:center;color:#7385a5;font-size:11px;margin-top:32px;line-height:1.7}
+@media(max-width:650px){
+.wrap{padding:18px 14px 40px}
+.games{grid-template-columns:1fr}
+.hero{padding:22px}
+.stats{gap:7px}
+.stat{padding:10px}
+.stat strong{font-size:19px}
+.game-area{padding:15px}
+.grid{grid-template-columns:repeat(4,minmax(48px,64px));gap:7px}
 }
 </style>
 </head>
 <body>
-<canvas id="neuralCanvas"></canvas>
+<div class="wrap">
+<header class="top">
+<div class="brand">
+<div class="logo">M</div>
+<div><h1>MindSpace</h1><small>Recall Lab · Brain Training</small></div>
+</div>
+<div class="pill">✦ TRAIN YOUR MIND</div>
+</header>
 
-<div class="app-shell">
-  <header class="navbar">
-    <div class="brand" id="brandHome">
-      <div class="brand-orb">M</div>
-      <div>
-        <div class="brand-title">MINDGRID</div>
-        <div class="brand-sub">Neural Arena</div>
-      </div>
-    </div>
-    <nav class="nav-tabs">
-      <button class="nav-btn active" data-view="arena">Arena</button>
-      <button class="nav-btn" data-view="gauntlet">Daily Gauntlet</button>
-      <button class="nav-btn" data-view="profile">Profile &amp; Radar</button>
-      <button class="nav-btn" data-view="leaderboard">Leaderboard</button>
-    </nav>
-    <div class="nav-controls">
-      <button class="icon-btn active" id="sfxToggle">SFX: ON</button>
-      <button class="icon-btn" id="droneToggle">Drone: OFF</button>
-      <button class="callsign-pill" id="headerCallsign">NEURAL-01</button>
-    </div>
-  </header>
+<section class="hero">
+<div class="eyebrow">MEMORY • FOCUS • RECALL</div>
+<h2>Make your memory<br>your superpower.</h2>
+<p>Short, focused challenges to practise remembering patterns, sequences, words and visual details. Train consistently, beat your personal best and watch your recall skills improve.</p>
+<div class="stats">
+<div class="stat"><strong id="best">0</strong><span>Best score</span></div>
+<div class="stat"><strong id="played">0</strong><span>Sessions</span></div>
+<div class="stat"><strong id="streak">0</strong><span>Day streak*</span></div>
+</div>
+</section>
 
-  <section id="view-arena" class="view active">
-    <div class="hero-panel">
-      <div>
-        <div class="hero-tag">6 Cognitive Modules &bull; Adaptive Escalation</div>
-        <h1 class="hero-title">Train Recall, Reflex &amp; Working Memory</h1>
-        <p class="hero-desc">Master spatial matrices, photographic number flashes, reverse synth echoes, 3D glyph vaults, Stroop shifts, and circuit path tracing. Every run recalculates your live Brain Power Index.</p>
-        <div class="hero-actions">
-          <button class="btn btn-primary" id="heroStartGauntlet">Launch Daily Gauntlet</button>
-          <button class="btn btn-ghost" id="heroRandomGame">Random Challenge</button>
-        </div>
-      </div>
-      <div class="bpi-card">
-        <div>
-          <div class="bpi-label">Brain Power Index</div>
-          <div class="bpi-value" id="heroBpi">0</div>
-          <div class="bpi-bar"><div class="bpi-fill" id="heroBpiFill" style="width: 0%"></div></div>
-        </div>
-        <div class="bpi-stats">
-          <div class="mini-stat"><strong id="statRuns">0</strong><span>Sessions</span></div>
-          <div class="mini-stat"><strong id="statRank">#--</strong><span>Arena Rank</span></div>
-          <div class="mini-stat"><strong id="statGauntlet">0</strong><span>Gauntlet Best</span></div>
-        </div>
-      </div>
-    </div>
+<div class="section-head"><h3>Choose your training</h3><span>4 mini-games · Play in any order</span></div>
 
-    <div class="section-header">
-      <h2 class="section-title">Cognitive Modules</h2>
-      <span style="font-size:0.82rem;color:var(--muted);">Select any module to enter the neural stage</span>
-    </div>
-    <div class="games-grid" id="gamesGrid"></div>
-  </section>
+<section class="games" id="games">
+<article class="game">
+<div class="game-icon">▦</div><h4>Pattern Recall</h4>
+<p>Memorise glowing tiles, then reproduce the exact pattern from memory.</p>
+<div class="meta"><span>VISUAL MEMORY · 2–5 MIN</span><button class="play" onclick="startGame('grid')">PLAY →</button></div>
+</article>
+<article class="game">
+<div class="game-icon">⌁</div><h4>Sequence Sprint</h4>
+<p>Watch a sequence of numbers and symbols, then recall it in the correct order.</p>
+<div class="meta"><span>SEQUENTIAL MEMORY · 2–4 MIN</span><button class="play" onclick="startGame('sequence')">PLAY →</button></div>
+</article>
+<article class="game">
+<div class="game-icon">✧</div><h4>Word Vault</h4>
+<p>Study a set of words, then identify which words you saw among the decoys.</p>
+<div class="meta"><span>WORD RECALL · 2–4 MIN</span><button class="play" onclick="startGame('words')">PLAY →</button></div>
+</article>
+<article class="game">
+<div class="game-icon">◉</div><h4>Focus N-Back</h4>
+<p>Track a stream of positions and decide whether the current tile matches the one from two turns ago.</p>
+<div class="meta"><span>WORKING MEMORY · 2–3 MIN</span><button class="play" onclick="startGame('nback')">PLAY →</button></div>
+</article>
+</section>
 
-  <section id="view-gauntlet" class="view">
-    <div class="panel">
-      <div class="hero-tag" id="gauntletDateTag">DAILY PROTOCOL</div>
-      <h2 class="hero-title" style="font-size:1.7rem;">Daily Brain Gauntlet</h2>
-      <p class="hero-desc">Complete 3 back-to-back cognitive sprints generated for today. Combine your spatial, reflex, and sequential memory scores into one unified Daily Gauntlet score.</p>
-      <div class="gauntlet-steps" id="gauntletPreview"></div>
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;">
-        <div>
-          <div style="font-size:0.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">Today's Best Gauntlet Score</div>
-          <div style="font-family:var(--font-display);font-size:1.8rem;color:var(--cyan);" id="gauntletTodayBest">0</div>
-        </div>
-        <button class="btn btn-violet" id="startGauntletBtn">Begin 3-Stage Gauntlet</button>
-      </div>
-    </div>
-  </section>
+<section class="game-area" id="area">
+<div class="gamebar">
+<div><h3 id="gameTitle">Training</h3><small id="roundLabel">Round 1</small></div>
+<div class="metrics"><div class="metric">Score <b id="score">0</b></div><div class="metric">Round <b id="round">1</b></div></div>
+</div>
+<div class="stage" id="stage"></div>
+<div class="feedback" id="feedback" aria-live="polite"></div>
+<div class="actions" id="gameActions"></div>
+</section>
 
-  <section id="view-profile" class="view">
-    <div class="profile-grid">
-      <div class="panel radar-wrap">
-        <div class="section-header" style="width:100%;">
-          <h2 class="section-title">Cognitive Radar</h2>
-          <span style="font-family:var(--font-display);color:var(--cyan);" id="profileBpiLabel">BPI 0</span>
-        </div>
-        <svg id="radarSvg" viewBox="0 0 320 320" width="300" height="300"></svg>
-        <div class="callsign-form">
-          <input type="text" id="callsignInput" class="text-input" maxlength="16" placeholder="Enter operator callsign">
-          <button class="btn btn-primary" id="saveCallsignBtn">Save</button>
-        </div>
-      </div>
-      <div class="panel">
-        <div class="section-header">
-          <h2 class="section-title">Personal Bests &amp; Match History</h2>
-          <button class="btn btn-ghost" style="padding:6px 12px;font-size:0.78rem;" id="resetDataBtn">Reset Stats</button>
-        </div>
-        <div id="personalBestsGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:20px;"></div>
-        <h3 style="font-family:var(--font-display);font-size:0.85rem;color:var(--muted);letter-spacing:1.2px;text-transform:uppercase;">Recent Runs</h3>
-        <table class="data-table">
-          <thead>
-            <tr><th>Module</th><th>Score</th><th>Detail</th><th>Time</th></tr>
-          </thead>
-          <tbody id="historyBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <section id="view-leaderboard" class="view">
-    <div class="panel">
-      <div class="section-header">
-        <h2 class="section-title">Global Neural Leaderboard</h2>
-        <span style="font-size:0.8rem;color:var(--emerald);" id="syncBadge">Local Sync Active</span>
-      </div>
-      <div class="filter-row" id="lbFilters"></div>
-      <table class="data-table">
-        <thead>
-          <tr><th>Rank</th><th>Operator</th><th>Mode</th><th>Score</th></tr>
-        </thead>
-        <tbody id="leaderboardBody"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="view-stage" class="view">
-    <div class="stage-wrapper" id="stageWrapper">
-      <div class="stage-hud">
-        <div class="stage-title-group">
-          <h2 id="stageGameTitle">MODULE</h2>
-          <span id="stageGameSub">Cognitive Assessment</span>
-        </div>
-        <div class="hud-pills">
-          <div class="hud-pill"><span>Score</span><strong id="hudScore">0</strong></div>
-          <div class="hud-pill"><span id="hudRoundLabel">Round</span><strong id="hudRound">1</strong></div>
-          <div class="hud-pill"><span id="hudExtraLabel">Combo</span><strong id="hudExtra">1x</strong></div>
-          <div class="hud-pill"><span id="hudLivesLabel">Shields</span><strong id="hudLives">2</strong></div>
-        </div>
-        <button class="btn btn-ghost" id="exitStageBtn">Exit</button>
-      </div>
-      <div class="stage-banner" id="stageBanner">Initializing neural circuit...</div>
-      <div class="stage-board" id="stageBoard"></div>
-      <div class="summary-overlay" id="summaryOverlay">
-        <div class="summary-badge" id="summaryBadge">SESSION COMPLETE</div>
-        <h2 style="font-family:var(--font-display);font-size:1.35rem;" id="summaryTitle">Matrix Recall</h2>
-        <div class="summary-score" id="summaryScore">0</div>
-        <div class="summary-meta" id="summaryMeta">Round 1 &bull; Peak Combo 1x</div>
-        <div class="summary-actions" id="summaryActions"></div>
-      </div>
-    </div>
-  </section>
+<div class="footer">*Streak counts consecutive calendar days on this device. This is a practice game, not a medical assessment or a guaranteed measure of memory improvement.<br>MindSpace Recall Lab · Your scores stay in this browser.</div>
 </div>
 
 <script>
-const FIREBASE_CONFIG = null;
+const $=id=>document.getElementById(id);
+let state={type:'',round:1,score:0,seq:[],target:[],selected:[],phase:'',timer:null,correct:0,attempts:0,words:[],nstream:[],nturn:0};
+const titles={grid:'Pattern Recall',sequence:'Sequence Sprint',words:'Word Vault',nback:'Focus N-Back'};
+const wordBank=['PLANET','GUITAR','RIVER','CAMERA','ORANGE','CASTLE','POCKET','BRIDGE','CANDLE','FOREST','ROCKET','BUTTON','SILVER','MARKET','PENCIL','TUNNEL','MIRROR','ISLAND','FLOWER','JACKET','LADDER','WINDOW','OCEAN','TIGER'];
 
-const GAMES = [
-  {
-    id: 'matrix',
-    name: 'Matrix Recall',
-    domain: 'Spatial Memory',
-    icon: '❖',
-    accent: '#00f0ff',
-    cap: 4500,
-    desc: 'Memorize illuminating neural nodes across expanding 3x3 to 6x6 grids with shields and streak multipliers.'
-  },
-  {
-    id: 'chimp',
-    name: 'Chimp Flash',
-    domain: 'Photographic',
-    icon: '◈',
-    accent: '#a855f7',
-    cap: 4000,
-    desc: 'Lock onto scattered numbers fast. Clicking 1 activates glowing shields over every remaining tile.'
-  },
-  {
-    id: 'synapse',
-    name: 'Synapse Echo',
-    domain: 'Working Memory',
-    icon: '⬡',
-    accent: '#3b82f6',
-    cap: 4200,
-    desc: 'Repeat pentatonic hex-pad melodies. Starting Round 4, Reverse Echo twists force backward playback.'
-  },
-  {
-    id: 'vault',
-    name: 'Mnemonic Vault',
-    domain: 'Visual Recall',
-    icon: '✦',
-    accent: '#10b981',
-    cap: 4800,
-    desc: 'Scan an entire vault of 3D neon glyph cards during the opening peek, then match pairs on streak.'
-  },
-  {
-    id: 'shift',
-    name: 'Mind Shift',
-    domain: 'Executive Reflex',
-    icon: '⚡',
-    accent: '#f43f5e',
-    cap: 4500,
-    desc: '45-second Stroop blitz. Rules flip mid-run between Match Ink Color and Match Word Text.'
-  },
-  {
-    id: 'path',
-    name: 'Path Tracer',
-    domain: 'Sequential Route',
-    icon: '⟁',
-    accent: '#f59e0b',
-    cap: 4200,
-    desc: 'Track a high-voltage spark winding through the circuit grid, then rebuild the exact route in order.'
-  }
-];
-
-const BENCHMARK_PLAYERS = [
-  { name: 'VEX-99', scores: { matrix: 3820, chimp: 3450, synapse: 3700, vault: 4120, shift: 3900, path: 3560 }, gauntlet: 4280 },
-  { name: 'KIRA-SYNC', scores: { matrix: 3340, chimp: 2980, synapse: 3250, vault: 3680, shift: 3420, path: 3110 }, gauntlet: 3790 },
-  { name: 'ORION-X', scores: { matrix: 2890, chimp: 2650, synapse: 2740, vault: 3150, shift: 2980, path: 2780 }, gauntlet: 3210 },
-  { name: 'NOVA-7', scores: { matrix: 2350, chimp: 2140, synapse: 2290, vault: 2610, shift: 2480, path: 2240 }, gauntlet: 2690 },
-  { name: 'PULSE-42', scores: { matrix: 1840, chimp: 1720, synapse: 1900, vault: 2120, shift: 1960, path: 1750 }, gauntlet: 2140 },
-  { name: 'ECHO-03', scores: { matrix: 1320, chimp: 1210, synapse: 1410, vault: 1580, shift: 1440, path: 1380 }, gauntlet: 1620 },
-  { name: 'BYTE-RUN', scores: { matrix: 920, chimp: 840, synapse: 980, vault: 1120, shift: 1050, path: 890 }, gauntlet: 1150 }
-];
-
-const AudioEngine = (() => {
-  let ctx = null;
-  let sfxOn = true;
-  let droneOn = false;
-  let droneNodes = null;
-  const NOTES = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
-
-  function ensure() {
-    if (!ctx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) ctx = new AC();
-    }
-    if (ctx && ctx.state === 'suspended') ctx.resume();
-    return ctx;
-  }
-
-  function tone(freq, dur = 0.14, type = 'sine', vol = 0.16, slideTo = null) {
-    if (!sfxOn) return;
-    const c = ensure();
-    if (!c) return;
-    const now = c.currentTime;
-    const osc = c.createOscillator();
-    const gain = c.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, now);
-    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(vol, now + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
-    osc.connect(gain);
-    gain.connect(c.destination);
-    osc.start(now);
-    osc.stop(now + dur + 0.02);
-  }
-
-  function playNote(idx, dur = 0.28) {
-    tone(NOTES[idx % NOTES.length], dur, 'triangle', 0.22);
-    tone(NOTES[idx % NOTES.length] * 2, dur * 0.7, 'sine', 0.06);
-  }
-
-  function success(combo = 1) {
-    const base = 420 + Math.min(combo, 8) * 55;
-    tone(base, 0.12, 'triangle', 0.16, base * 1.25);
-  }
-
-  function levelUp() {
-    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-      setTimeout(() => tone(f, 0.18, 'triangle', 0.16), i * 65);
-    });
-  }
-
-  function error() {
-    tone(190, 0.26, 'sawtooth', 0.15, 95);
-  }
-
-  function shield() {
-    tone(320, 0.22, 'square', 0.11, 180);
-  }
-
-  function click() {
-    tone(680, 0.05, 'sine', 0.08, 520);
-  }
-
-  function flip() {
-    tone(520, 0.07, 'sine', 0.08, 760);
-  }
-
-  function toggleSfx() {
-    sfxOn = !sfxOn;
-    if (sfxOn) click();
-    return sfxOn;
-  }
-
-  function toggleDrone() {
-    const c = ensure();
-    if (!c) return false;
-    droneOn = !droneOn;
-    if (droneOn) {
-      const osc1 = c.createOscillator();
-      const osc2 = c.createOscillator();
-      const lfo = c.createOscillator();
-      const lfoGain = c.createGain();
-      const filter = c.createBiquadFilter();
-      const master = c.createGain();
-      osc1.type = 'sine';
-      osc2.type = 'triangle';
-      osc1.frequency.value = 65.41;
-      osc2.frequency.value = 98.1;
-      filter.type = 'lowpass';
-      filter.frequency.value = 240;
-      lfo.frequency.value = 0.16;
-      lfoGain.gain.value = 90;
-      master.gain.value = 0.045;
-      lfo.connect(lfoGain);
-      lfoGain.connect(filter.frequency);
-      osc1.connect(filter);
-      osc2.connect(filter);
-      filter.connect(master);
-      master.connect(c.destination);
-      osc1.start();
-      osc2.start();
-      lfo.start();
-      droneNodes = { osc1, osc2, lfo, master };
-    } else if (droneNodes) {
-      try {
-        droneNodes.osc1.stop();
-        droneNodes.osc2.stop();
-        droneNodes.lfo.stop();
-      } catch (e) {}
-      droneNodes = null;
-    }
-    return droneOn;
-  }
-
-  return { playNote, success, levelUp, error, shield, click, flip, toggleSfx, toggleDrone };
-})();
-
-const CanvasFX = (() => {
-  const canvas = document.getElementById('neuralCanvas');
-  const ctx = canvas.getContext('2d');
-  let w = 0, h = 0;
-  const nodes = [];
-  const particles = [];
-  const mouse = { x: -999, y: -999 };
-  let flare = 0;
-  let flareColor = '0, 240, 255';
-
-  function resize() {
-    w = canvas.width = window.innerWidth;
-    h = canvas.height = window.innerHeight;
-    if (nodes.length === 0) {
-      const count = Math.min(72, Math.floor((w * h) / 19000));
-      for (let i = 0; i < count; i++) {
-        nodes.push({
-          x: Math.random() * w,
-          y: Math.random() * h,
-          vx: (Math.random() - 0.5) * 0.48,
-          vy: (Math.random() - 0.5) * 0.48,
-          r: 1.5 + Math.random() * 2
-        });
-      }
-    }
-  }
-
-  window.addEventListener('resize', resize);
-  window.addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
-  resize();
-
-  function burst(x, y, color = '#00f0ff', count = 20) {
-    for (let i = 0; i < count; i++) {
-      const ang = Math.random() * Math.PI * 2;
-      const spd = 1.5 + Math.random() * 5.2;
-      particles.push({
-        x, y,
-        vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd,
-        life: 1,
-        decay: 0.02 + Math.random() * 0.025,
-        r: 2 + Math.random() * 3,
-        color
-      });
-    }
-  }
-
-  function triggerFlare(rgb = '0, 240, 255') {
-    flare = 0.22;
-    flareColor = rgb;
-  }
-
-  function loop() {
-    ctx.clearRect(0, 0, w, h);
-    if (flare > 0.005) {
-      const grad = ctx.createRadialGradient(w / 2, h / 2, 40, w / 2, h / 2, Math.max(w, h) * 0.7);
-      grad.addColorStop(0, `rgba(${flareColor}, ${flare})`);
-      grad.addColorStop(1, 'rgba(5, 8, 20, 0)');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
-      flare *= 0.92;
-    }
-
-    for (let i = 0; i < nodes.length; i++) {
-      const n = nodes[i];
-      n.x += n.vx;
-      n.y += n.vy;
-      if (n.x < 0 || n.x > w) n.vx *= -1;
-      if (n.y < 0 || n.y > h) n.vy *= -1;
-
-      const md = Math.hypot(n.x - mouse.x, n.y - mouse.y);
-      if (md < 140) {
-        ctx.strokeStyle = `rgba(0, 240, 255, ${(1 - md / 140) * 0.35})`;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(n.x, n.y);
-        ctx.lineTo(mouse.x, mouse.y);
-        ctx.stroke();
-      }
-
-      for (let j = i + 1; j < nodes.length; j++) {
-        const m = nodes[j];
-        const d = Math.hypot(n.x - m.x, n.y - m.y);
-        if (d < 130) {
-          ctx.strokeStyle = `rgba(99, 102, 241, ${(1 - d / 130) * 0.2})`;
-          ctx.lineWidth = 0.9;
-          ctx.beginPath();
-          ctx.moveTo(n.x, n.y);
-          ctx.lineTo(m.x, m.y);
-          ctx.stroke();
-        }
-      }
-
-      ctx.fillStyle = 'rgba(0, 240, 255, 0.55)';
-      ctx.beginPath();
-      ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i];
-      p.x += p.vx;
-      p.y += p.vy;
-      p.vx *= 0.96;
-      p.vy *= 0.96;
-      p.life -= p.decay;
-      if (p.life <= 0) {
-        particles.splice(i, 1);
-        continue;
-      }
-      ctx.globalAlpha = p.life;
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-    requestAnimationFrame(loop);
-  }
-  loop();
-
-  return { burst, triggerFlare };
-})();
-
-const Store = (() => {
-  const KEY = 'mindgrid_neural_arena_v1';
-  const defaultState = () => ({
-    callsign: 'OPERATOR-' + String(Math.floor(10 + Math.random() * 89)),
-    best: { matrix: 0, chimp: 0, synapse: 0, vault: 0, shift: 0, path: 0 },
-    gauntletBest: 0,
-    gauntletToday: { date: '', score: 0 },
-    sessions: 0,
-    history: []
-  });
-
-  let state = defaultState();
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      state = { ...defaultState(), ...parsed, best: { ...defaultState().best, ...(parsed.best || {}) } };
-    }
-  } catch (e) {}
-
-  function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
-  }
-
-  function calcBpi(scores) {
-    let sum = 0;
-    GAMES.forEach(g => {
-      const s = scores[g.id] || 0;
-      sum += Math.min(1, s / g.cap);
-    });
-    return Math.round((sum / GAMES.length) * 1000);
-  }
-
-  function recordRun(gameId, score, detail) {
-    state.sessions += 1;
-    const isNewBest = score > (state.best[gameId] || 0);
-    if (isNewBest) state.best[gameId] = score;
-    state.history.unshift({
-      gameId,
-      score,
-      detail,
-      ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    });
-    if (state.history.length > 20) state.history.pop();
-    save();
-    return isNewBest;
-  }
-
-  function recordGauntlet(score, dateKey) {
-    state.sessions += 1;
-    const isNewBest = score > state.gauntletBest;
-    if (isNewBest) state.gauntletBest = score;
-    if (state.gauntletToday.date !== dateKey || score > state.gauntletToday.score) {
-      state.gauntletToday = { date: dateKey, score };
-    }
-    state.history.unshift({
-      gameId: 'gauntlet',
-      score,
-      detail: 'Daily 3-Stage',
-      ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    });
-    if (state.history.length > 20) state.history.pop();
-    save();
-    return isNewBest;
-  }
-
-  function setCallsign(name) {
-    const clean = name.trim().toUpperCase().replace(/[^A-Z0-9\-_ ]/g, '').slice(0, 16);
-    if (!clean) return false;
-    state.callsign = clean;
-    save();
-    return true;
-  }
-
-  function reset() {
-    const keepName = state.callsign;
-    state = defaultState();
-    state.callsign = keepName;
-    save();
-  }
-
-  function getLeaderboard(filter) {
-    const rows = BENCHMARK_PLAYERS.map(p => ({
-      name: p.name,
-      score: filter === 'bpi' ? calcBpi(p.scores) : filter === 'gauntlet' ? p.gauntlet : (p.scores[filter] || 0),
-      isMe: false
-    }));
-    rows.push({
-      name: state.callsign,
-      score: filter === 'bpi' ? calcBpi(state.best) : filter === 'gauntlet' ? state.gauntletBest : (state.best[filter] || 0),
-      isMe: true
-    });
-    rows.sort((a, b) => b.score - a.score);
-    return rows;
-  }
-
-  return {
-    get: () => state,
-    bpi: () => calcBpi(state.best),
-    recordRun,
-    recordGauntlet,
-    setCallsign,
-    reset,
-    getLeaderboard
-  };
-})();
-
-const TimerHub = (() => {
-  const timeouts = new Set();
-  const intervals = new Set();
-  function set(fn, ms) {
-    const id = setTimeout(() => { timeouts.delete(id); fn(); }, ms);
-    timeouts.add(id);
-    return id;
-  }
-  function every(fn, ms) {
-    const id = setInterval(fn, ms);
-    intervals.add(id);
-    return id;
-  }
-  function clearAll() {
-    timeouts.forEach(clearTimeout);
-    intervals.forEach(clearInterval);
-    timeouts.clear();
-    intervals.clear();
-  }
-  return { set, every, clearAll };
-})();
-
-let currentLbFilter = 'bpi';
-let gauntletSession = null;
-let keyHandler = null;
-
-function todayKey() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function loadStats(){
+let s=JSON.parse(localStorage.getItem('mindspaceRecallStats')||'{}');
+$('best').textContent=s.best||0;
+$('played').textContent=s.played||0;
+$('streak').textContent=s.streak||0;
 }
 
-function getDailyGauntletStages() {
-  const seed = todayKey().split('-').reduce((a, b) => a + Number(b), 0);
-  const pools = [
-    ['matrix', 'shift', 'path'],
-    ['chimp', 'shift', 'synapse'],
-    ['matrix', 'vault', 'path'],
-    ['synapse', 'shift', 'chimp']
-  ];
-  return pools[seed % pools.length];
+function saveSession(){
+let s=JSON.parse(localStorage.getItem('mindspaceRecallStats')||'{}');
+s.best=Math.max(s.best||0,state.score);
+s.played=(s.played||0)+1;
+let today=new Date().toDateString();
+if(s.last!==today){
+let yesterday=new Date(Date.now()-86400000).toDateString();
+s.streak=s.last===yesterday?(s.streak||0)+1:1;
+s.last=today;
+}
+localStorage.setItem('mindspaceRecallStats',JSON.stringify(s));
+loadStats();
 }
 
-function setBanner(text, mode = '') {
-  const b = document.getElementById('stageBanner');
-  b.textContent = text;
-  b.className = 'stage-banner' + (mode ? ' ' + mode : '');
+function startGame(type){
+clearTimeout(state.timer);
+state={...state,type,round:1,score:0,seq:[],target:[],selected:[],phase:'',correct:0,attempts:0,words:[],nstream:[],nturn:0};
+$('area').classList.add('active');
+$('games').classList.add('hidden');
+$('gameTitle').textContent=titles[type];
+updateHUD();
+$('feedback').textContent='';
+nextRound();
+$('area').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
-function setHud(score, round, extra, lives, labels = {}) {
-  document.getElementById('hudScore').textContent = score;
-  document.getElementById('hudRound').textContent = round;
-  document.getElementById('hudExtra').textContent = extra;
-  document.getElementById('hudLives').textContent = lives;
-  if (labels.round) document.getElementById('hudRoundLabel').textContent = labels.round;
-  if (labels.extra) document.getElementById('hudExtraLabel').textContent = labels.extra;
-  if (labels.lives) document.getElementById('hudLivesLabel').textContent = labels.lives;
+function updateHUD(){
+$('score').textContent=state.score;
+$('round').textContent=state.round;
+$('roundLabel').textContent='Round '+state.round;
+}
+function setStage(html){$('stage').innerHTML=html}
+function setActions(html){$('gameActions').innerHTML=html}
+function msg(t){$('feedback').textContent=t}
+
+function nextRound(){
+clearTimeout(state.timer);
+$('feedback').textContent='';
+updateHUD();
+if(state.type==='grid')gridRound();
+if(state.type==='sequence')sequenceRound();
+if(state.type==='words')wordRound();
+if(state.type==='nback')nbackRound();
 }
 
-function shakeStage() {
-  const el = document.getElementById('stageWrapper');
-  el.classList.remove('shake');
-  void el.offsetWidth;
-  el.classList.add('shake');
+function finishRound(ok,points=10){
+state.attempts++;
+if(ok){
+state.correct++;
+state.score+=points;
+msg('Correct! +'+points+' points');
+}else{
+msg('Not quite — take a breath and try the next round.');
+}
+updateHUD();
+setActions('<button class="primary" onclick="advance()">NEXT ROUND →</button><button class="secondary" onclick="endGame()">FINISH</button>');
 }
 
-function burstFromElement(el, color) {
-  if (!el) return;
-  const r = el.getBoundingClientRect();
-  CanvasFX.burst(r.left + r.width / 2, r.top + r.height / 2, color, 18);
+function advance(){state.round++;nextRound()}
+
+function endGame(){
+clearTimeout(state.timer);
+saveSession();
+setStage(`<div><div class="eyebrow">SESSION COMPLETE</div><div class="result">${state.score} pts</div><p class="instruction">You answered ${state.correct} out of ${state.attempts} rounds correctly. Keep practising to build consistency.</p><button class="primary" onclick="restartCurrent()">PLAY AGAIN</button></div>`);
+setActions('<button class="secondary" onclick="home()">BACK TO TRAINING MENU</button>');
+$('roundLabel').textContent='Session complete';
 }
 
-function cleanupStage() {
-  TimerHub.clearAll();
-  if (keyHandler) {
-    window.removeEventListener('keydown', keyHandler);
-    keyHandler = null;
-  }
-  document.getElementById('summaryOverlay').classList.remove('active');
+function restartCurrent(){startGame(state.type)}
+function home(){
+clearTimeout(state.timer);
+$('area').classList.remove('active');
+$('games').classList.remove('hidden');
+$('area').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
-function switchView(viewName) {
-  cleanupStage();
-  if (viewName !== 'stage') gauntletSession = null;
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-  document.getElementById(`view-${viewName}`).classList.add('active');
-  document.querySelectorAll('.nav-btn').forEach(b => {
-    b.classList.toggle('active', b.dataset.view === viewName);
-  });
-  refreshUI();
+// PATTERN RECALL
+function gridRound(){
+let count=Math.min(3+Math.floor((state.round-1)/2),8);
+state.target=[];
+while(state.target.length<count){
+let n=Math.floor(Math.random()*16);
+if(!state.target.includes(n))state.target.push(n);
+}
+setStage(`<p class="instruction">Memorise the glowing squares. They will disappear shortly. Then tap the same squares.</p>
+<div class="grid" id="board">${Array.from({length:16},(_,i)=>`<button class="cell ${state.target.includes(i)?'lit':''}" id="c${i}" aria-label="Tile ${i+1}" onclick="pickCell(${i})"></button>`).join('')}</div>
+<div id="phaseText" class="instruction">Memorise the pattern…</div>`);
+setActions('<button class="secondary" onclick="endGame()">END SESSION</button>');
+state.phase='show';
+state.timer=setTimeout(()=>{
+document.querySelectorAll('.cell').forEach(x=>x.classList.remove('lit'));
+state.phase='input';
+$('phaseText').textContent='Now tap the squares you remember.';
+},Math.max(1300,2600-state.round*100));
 }
 
-function showSummary(gameId, score, metaText, isGauntletStageComplete = false) {
-  TimerHub.clearAll();
-  if (keyHandler) {
-    window.removeEventListener('keydown', keyHandler);
-    keyHandler = null;
-  }
-  const overlay = document.getElementById('summaryOverlay');
-  const badge = document.getElementById('summaryBadge');
-  const title = document.getElementById('summaryTitle');
-  const scoreEl = document.getElementById('summaryScore');
-  const metaEl = document.getElementById('summaryMeta');
-  const actions = document.getElementById('summaryActions');
-
-  const g = GAMES.find(x => x.id === gameId);
-  actions.innerHTML = '';
-
-  if (gauntletSession) {
-    gauntletSession.total += score;
-    gauntletSession.index += 1;
-    const more = gauntletSession.index < gauntletSession.stages.length;
-    if (more) {
-      AudioEngine.levelUp();
-      badge.textContent = `GAUNTLET STAGE ${gauntletSession.index} OF 3 CLEARED`;
-      title.textContent = g.name;
-      scoreEl.textContent = `+${score}`;
-      metaEl.textContent = `${metaText} • Running Total: ${gauntletSession.total}`;
-      const nextBtn = document.createElement('button');
-      nextBtn.className = 'btn btn-violet';
-      nextBtn.textContent = `Next Stage: ${GAMES.find(x => x.id === gauntletSession.stages[gauntletSession.index]).name}`;
-      nextBtn.onclick = () => {
-        AudioEngine.click();
-        launchGame(gauntletSession.stages[gauntletSession.index], true);
-      };
-      actions.appendChild(nextBtn);
-    } else {
-      AudioEngine.levelUp();
-      const total = gauntletSession.total;
-      const isNew = Store.recordGauntlet(total, todayKey());
-      gauntletSession = null;
-      badge.textContent = isNew ? 'NEW GAUNTLET RECORD' : 'DAILY GAUNTLET COMPLETE';
-      title.textContent = '3-Stage Neural Gauntlet';
-      scoreEl.textContent = total;
-      metaEl.textContent = `Final Stage: +${score} • Synced to Global Leaderboard`;
-      CanvasFX.triggerFlare('168, 85, 247');
-      const lbBtn = document.createElement('button');
-      lbBtn.className = 'btn btn-primary';
-      lbBtn.textContent = 'View Leaderboard';
-      lbBtn.onclick = () => { currentLbFilter = 'gauntlet'; switchView('leaderboard'); };
-      const homeBtn = document.createElement('button');
-      homeBtn.className = 'btn btn-ghost';
-      homeBtn.textContent = 'Return to Arena';
-      homeBtn.onclick = () => switchView('arena');
-      actions.appendChild(lbBtn);
-      actions.appendChild(homeBtn);
-    }
-  } else {
-    const isNew = Store.recordRun(gameId, score, metaText);
-    if (isNew && score > 0) {
-      AudioEngine.levelUp();
-      CanvasFX.triggerFlare('16, 185, 129');
-    }
-    badge.textContent = isNew && score > 0 ? 'NEW PERSONAL BEST' : 'SESSION COMPLETE';
-    title.textContent = g.name;
-    scoreEl.textContent = score;
-    metaEl.textContent = `${metaText} • Brain Power Index: ${Store.bpi()}`;
-
-    const replayBtn = document.createElement('button');
-    replayBtn.className = 'btn btn-primary';
-    replayBtn.textContent = 'Play Again';
-    replayBtn.onclick = () => { AudioEngine.click(); launchGame(gameId, false); };
-
-    const arenaBtn = document.createElement('button');
-    arenaBtn.className = 'btn btn-ghost';
-    arenaBtn.textContent = 'Back to Arena';
-    arenaBtn.onclick = () => { AudioEngine.click(); switchView('arena'); };
-
-    actions.appendChild(replayBtn);
-    actions.appendChild(arenaBtn);
-  }
-
-  overlay.classList.add('active');
+function pickCell(i){
+if(state.phase!=='input')return;
+let b=$('c'+i);
+if(state.selected.includes(i))return;
+state.selected.push(i);
+let good=state.target.includes(i);
+b.classList.add(good?'correct':'wrong');
+b.style.color='white';
+b.textContent=good?'✓':'×';
+if(state.selected.length===state.target.length){
+let ok=state.selected.every(x=>state.target.includes(x))&&state.selected.length===state.target.length;
+finishRound(ok,10+state.round*2);
+}else if(!good){
+finishRound(false,0);
+}
 }
 
-function launchGame(gameId, isGauntlet = false) {
-  cleanupStage();
-  if (!isGauntlet) gauntletSession = null;
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-  document.getElementById('view-stage').classList.add('active');
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-
-  const g = GAMES.find(x => x.id === gameId);
-  document.getElementById('stageGameTitle').textContent = isGauntlet
-    ? `GAUNTLET ${gauntletSession.index + 1}/3: ${g.name.toUpperCase()}`
-    : g.name.toUpperCase();
-  document.getElementById('stageGameSub').textContent = g.domain;
-
-  const board = document.getElementById('stageBoard');
-  board.innerHTML = '';
-
-  const runners = {
-    matrix: runMatrixRecall,
-    chimp: runChimpFlash,
-    synapse: runSynapseEcho,
-    vault: runMnemonicVault,
-    shift: runMindShift,
-    path: runPathTracer
-  };
-  runners[gameId](board, isGauntlet);
+// SEQUENCE SPRINT
+function sequenceRound(){
+let len=Math.min(3+Math.floor((state.round-1)/2),9);
+state.seq=Array.from({length:len},()=>Math.floor(Math.random()*10));
+setStage(`<p class="instruction">Remember these digits in the exact order. They will be shown one at a time.</p>
+<div class="big" id="sequenceDisplay">READY?</div>
+<div class="instruction" id="phaseText">Get ready…</div>`);
+setActions('<button class="secondary" onclick="endGame()">END SESSION</button>');
+state.phase='show';
+let i=0;
+const show=()=>{
+if(i>=state.seq.length){
+state.phase='input';
+$('sequenceDisplay').textContent='? ? ?';
+$('phaseText').textContent='Type the full sequence from memory.';
+$('stage').insertAdjacentHTML('beforeend','<div class="answer-row"><input id="seqInput" inputmode="numeric" maxlength="9" placeholder="Enter digits"><button class="primary" onclick="checkSequence()">CHECK</button></div>');
+return;
 }
-
-function runMatrixRecall(board, isGauntlet) {
-  let round = 1, score = 0, combo = 1, peakCombo = 1, shields = 2;
-  let locked = true, targets = new Set(), found = new Set();
-  const maxRounds = isGauntlet ? 3 : 99;
-
-  function startRound() {
-    locked = true;
-    found.clear();
-    targets.clear();
-    const size = round <= 2 ? 3 : round <= 5 ? 4 : round <= 8 ? 5 : 6;
-    const count = Math.min(size * size - 2, 2 + round);
-    while (targets.size < count) targets.add(Math.floor(Math.random() * size * size));
-
-    setHud(score, round, `${combo}x`, shields, { round: 'Round', extra: 'Combo', lives: 'Shields' });
-    setBanner(`Memorize ${count} glowing nodes...`);
-
-    board.innerHTML = '';
-    const grid = document.createElement('div');
-    grid.className = 'matrix-grid';
-    grid.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
-
-    const cells = [];
-    for (let i = 0; i < size * size; i++) {
-      const cell = document.createElement('div');
-      cell.className = 'matrix-cell' + (targets.has(i) ? ' lit' : '');
-      cell.onclick = () => onPick(i, cell);
-      grid.appendChild(cell);
-      cells.push(cell);
-    }
-    board.appendChild(grid);
-    AudioEngine.flip();
-
-    const showMs = 1150 + count * 145;
-    TimerHub.set(() => {
-      cells.forEach(c => c.classList.remove('lit'));
-      locked = false;
-      setBanner('Recall the pattern now!', 'success');
-    }, showMs);
-  }
-
-  function onPick(idx, cell) {
-    if (locked || found.has(idx) || cell.classList.contains('wrong')) return;
-    if (targets.has(idx)) {
-      found.add(idx);
-      cell.classList.add('correct');
-      score += 100 * combo;
-      combo = Math.min(6, combo + 1);
-      peakCombo = Math.max(peakCombo, combo);
-      AudioEngine.success(combo);
-      burstFromElement(cell, '#10b981');
-      setHud(score, round, `${combo}x`, shields);
-      if (found.size === targets.size) {
-        locked = true;
-        score += round * 150;
-        AudioEngine.levelUp();
-        CanvasFX.triggerFlare('0, 240, 255');
-        setHud(score, round, `${combo}x`, shields);
-        if (round >= maxRounds) {
-          TimerHub.set(() => showSummary('matrix', score, `Cleared ${round} Grids • Peak ${peakCombo}x`), 650);
-        } else {
-          setBanner(`Grid Cleared! +${round * 150} bonus`, 'success');
-          round++;
-          TimerHub.set(startRound, 850);
-        }
-      }
-    } else {
-      cell.classList.add('wrong');
-      combo = 1;
-      shields -= 1;
-      shakeStage();
-      burstFromElement(cell, '#f43f5e');
-      setHud(score, round, `${combo}x`, Math.max(0, shields));
-      if (shields <= 0) {
-        locked = true;
-        AudioEngine.error();
-        setBanner('Neural link severed!', 'danger');
-        TimerHub.set(() => showSummary('matrix', score, `Reached Round ${round} • Peak ${peakCombo}x`), 700);
-      } else {
-        AudioEngine.shield();
-        setBanner(`Shield absorbed impact! ${shields} remaining`, 'warn');
-      }
-    }
-  }
-
-  startRound();
-}
-
-function runChimpFlash(board, isGauntlet) {
-  let round = 1, score = 0, lives = 3, nextNum = 1, totalNums = 4, masked = false, locked = false;
-  const maxRounds = isGauntlet ? 3 : 99;
-
-  function startRound() {
-    locked = false;
-    masked = false;
-    nextNum = 1;
-    totalNums = Math.min(15, 3 + round);
-    setHud(score, round, `${totalNums} tiles`, lives, { round: 'Round', extra: 'Numbers', lives: 'Lives' });
-    setBanner('Study positions. Clicking 1 masks all other numbers!');
-
-    const positions = [];
-    while (positions.length < totalNums) {
-      const p = Math.floor(Math.random() * 25);
-      if (!positions.includes(p)) positions.push(p);
-    }
-
-    board.innerHTML = '';
-    const grid = document.createElement('div');
-    grid.className = 'matrix-grid';
-    grid.style.gridTemplateColumns = 'repeat(5, 1fr)';
-
-    const numMap = new Map();
-    positions.forEach((pos, i) => numMap.set(pos, i + 1));
-
-    const cells = [];
-    for (let i = 0; i < 25; i++) {
-      const cell = document.createElement('div');
-      cell.className = 'matrix-cell';
-      if (numMap.has(i)) {
-        const val = numMap.get(i);
-        cell.textContent = val;
-        cell.dataset.num = val;
-        cell.style.borderColor = 'rgba(168, 85, 247, 0.55)';
-        cell.onclick = () => onTileClick(val, cell, cells);
-      } else {
-        cell.style.opacity = '0.16';
-        cell.style.pointerEvents = 'none';
-      }
-      grid.appendChild(cell);
-      cells.push(cell);
-    }
-    board.appendChild(grid);
-  }
-
-  function onTileClick(val, cell, cells) {
-    if (locked || cell.classList.contains('correct')) return;
-    if (val === nextNum) {
-      cell.classList.remove('shielded');
-      cell.classList.add('correct');
-      cell.textContent = val;
-      score += 120 * round;
-      AudioEngine.success(nextNum);
-      burstFromElement(cell, '#a855f7');
-
-      if (val === 1 && !masked) {
-        masked = true;
-        cells.forEach(c => {
-          const n = Number(c.dataset.num);
-          if (n > 1) c.classList.add('shielded');
-        });
-        setBanner('Shields engaged! Tap remaining numbers in ascending order.', 'warn');
-      }
-
-      nextNum++;
-      setHud(score, round, `${nextNum - 1}/${totalNums}`, lives);
-
-      if (nextNum > totalNums) {
-        locked = true;
-        score += 200 * round;
-        AudioEngine.levelUp();
-        CanvasFX.triggerFlare('168, 85, 247');
-        setHud(score, round, `${totalNums}/${totalNums}`, lives);
-        if (round >= maxRounds) {
-          TimerHub.set(() => showSummary('chimp', score, `Cleared ${totalNums}-Number Flash`), 650);
-        } else {
-          setBanner('Photographic lock confirmed!', 'success');
-          round++;
-          TimerHub.set(startRound, 800);
-        }
-      }
-    } else {
-      locked = true;
-      lives -= 1;
-      cell.classList.remove('shielded');
-      cell.classList.add('wrong');
-      shakeStage();
-      AudioEngine.error();
-      burstFromElement(cell, '#f43f5e');
-      cells.forEach(c => c.classList.remove('shielded'));
-      setHud(score, round, `${totalNums} tiles`, Math.max(0, lives));
-
-      if (lives <= 0) {
-        setBanner(`Missed! Expected ${nextNum}.`, 'danger');
-        TimerHub.set(() => showSummary('chimp', score, `Reached ${totalNums} Numbers`), 900);
-      } else {
-        setBanner(`Expected ${nextNum}. Retrying ${totalNums} numbers...`, 'danger');
-        TimerHub.set(startRound, 1100);
-      }
-    }
-  }
-
-  startRound();
-}
-
-function runSynapseEcho(board, isGauntlet) {
-  const PAD_COLORS = ['#00f0ff', '#a855f7', '#3b82f6', '#10b981', '#f59e0b', '#f43f5e'];
-  const PAD_LABELS = ['C4', 'D4', 'E4', 'G4', 'A4', 'C5'];
-  let round = 1, score = 0, lives = 2, seq = [], inputIdx = 0, locked = true, reverseMode = false;
-  const maxRounds = isGauntlet ? 4 : 99;
-
-  board.innerHTML = '';
-  const grid = document.createElement('div');
-  grid.className = 'hex-grid';
-  const pads = [];
-  for (let i = 0; i < 6; i++) {
-    const pad = document.createElement('div');
-    pad.className = 'hex-pad';
-    pad.style.background = PAD_COLORS[i] + '44';
-    pad.style.color = PAD_COLORS[i];
-    pad.textContent = PAD_LABELS[i];
-    pad.onclick = () => onPadPress(i);
-    grid.appendChild(pad);
-    pads.push(pad);
-  }
-  board.appendChild(grid);
-
-  function flashPad(idx, ms = 360) {
-    const p = pads[idx];
-    p.classList.add('active');
-    p.style.background = PAD_COLORS[idx];
-    AudioEngine.playNote(idx, ms / 1000);
-    TimerHub.set(() => {
-      p.classList.remove('active');
-      p.style.background = PAD_COLORS[idx] + '44';
-    }, ms);
-  }
-
-  function startRound() {
-    locked = true;
-    inputIdx = 0;
-    seq.push(Math.floor(Math.random() * 6));
-    if (round === 1) {
-      seq.push(Math.floor(Math.random() * 6));
-      seq.push(Math.floor(Math.random() * 6));
-    }
-    reverseMode = round >= 4 && round % 2 === 0;
-    setHud(score, round, reverseMode ? 'REVERSE' : 'FORWARD', lives, { round: 'Round', extra: 'Mode', lives: 'Shields' });
-    setBanner(`Listen closely to the ${seq.length}-tone sequence...`);
-
-    const stepDelay = Math.max(360, 580 - round * 22);
-    seq.forEach((padIdx, i) => {
-      TimerHub.set(() => flashPad(padIdx, stepDelay * 0.65), 550 + i * stepDelay);
-    });
-
-    TimerHub.set(() => {
-      locked = false;
-      if (reverseMode) {
-        setBanner('REVERSE ECHO ACTIVE — Play the tones BACKWARDS for 2x points!', 'warn');
-        CanvasFX.triggerFlare('168, 85, 247');
-      } else {
-        setBanner('Repeat the melody in order!', 'success');
-      }
-    }, 650 + seq.length * stepDelay);
-  }
-
-  function onPadPress(idx) {
-    if (locked) return;
-    flashPad(idx, 240);
-    const expected = reverseMode ? seq[seq.length - 1 - inputIdx] : seq[inputIdx];
-    if (idx === expected) {
-      burstFromElement(pads[idx], PAD_COLORS[idx]);
-      score += reverseMode ? 180 : 100;
-      inputIdx++;
-      setHud(score, round, reverseMode ? 'REVERSE' : 'FORWARD', lives);
-
-      if (inputIdx === seq.length) {
-        locked = true;
-        score += round * (reverseMode ? 220 : 120);
-        AudioEngine.levelUp();
-        setHud(score, round, reverseMode ? 'REVERSE' : 'FORWARD', lives);
-        if (round >= maxRounds) {
-          TimerHub.set(() => showSummary('synapse', score, `Mastered ${seq.length}-Tone Echo`), 650);
-        } else {
-          setBanner('Synapse harmonized!', 'success');
-          round++;
-          TimerHub.set(startRound, 900);
-        }
-      }
-    } else {
-      lives -= 1;
-      shakeStage();
-      AudioEngine.error();
-      setHud(score, round, reverseMode ? 'REVERSE' : 'FORWARD', Math.max(0, lives));
-      if (lives <= 0) {
-        locked = true;
-        setBanner('Harmonic collapse!', 'danger');
-        TimerHub.set(() => showSummary('synapse', score, `Reached Round ${round} (${seq.length} Tones)`), 750);
-      } else {
-        locked = true;
-        setBanner('Shield saved run! Replaying sequence...', 'warn');
-        inputIdx = 0;
-        const stepDelay = Math.max(360, 580 - round * 22);
-        seq.forEach((padIdx, i) => {
-          TimerHub.set(() => flashPad(padIdx, stepDelay * 0.65), 750 + i * stepDelay);
-        });
-        TimerHub.set(() => {
-          locked = false;
-          setBanner(reverseMode ? 'REVERSE ECHO — Play BACKWARDS!' : 'Try repeating now!', reverseMode ? 'warn' : 'success');
-        }, 850 + seq.length * stepDelay);
-      }
-    }
-  }
-
-  startRound();
-}
-
-function runMnemonicVault(board, isGauntlet) {
-  const GLYPHS = ['⚡', '◈', '❖', '✦', '⬡', '△', '◎', '⌘', '✴', '⟁'];
-  const COLORS = ['#00f0ff', '#a855f7', '#10b981', '#f59e0b', '#f43f5e', '#38bdf8', '#e879f9', '#34d399', '#fbbf24', '#fb7185'];
-  let vault = 1, score = 0, streak = 0, peakStreak = 0, timeLeft = isGauntlet ? 45 : 85;
-  let openCards = [], matchedCount = 0, totalPairs = 6, locked = true;
-  const maxVaults = isGauntlet ? 1 : 3;
-
-  const timerTrack = document.createElement('div');
-  timerTrack.className = 'timer-track';
-  const timerFill = document.createElement('div');
-  timerFill.className = 'timer-fill';
-  timerTrack.appendChild(timerFill);
-
-  const gridWrap = document.createElement('div');
-  gridWrap.style.width = '100%';
-  gridWrap.style.display = 'flex';
-  gridWrap.style.justifyContent = 'center';
-
-  board.innerHTML = '';
-  board.appendChild(timerTrack);
-  board.appendChild(gridWrap);
-
-  const maxTime = timeLeft;
-  const tickId = TimerHub.every(() => {
-    if (locked && document.querySelectorAll('.vault-card.flipped').length === totalPairs * 2) return;
-    timeLeft = Math.max(0, +(timeLeft - 0.1).toFixed(1));
-    timerFill.style.width = `${(timeLeft / maxTime) * 100}%`;
-    setHud(score, `V${vault}`, `${streak}x`, `${Math.ceil(timeLeft)}s`, { round: 'Vault', extra: 'Streak', lives: 'Timer' });
-    if (timeLeft <= 0) {
-      locked = true;
-      AudioEngine.error();
-      showSummary('vault', score, `Vault ${vault} • Peak Streak ${peakStreak}x`);
-    }
-  }, 100);
-
-  function buildVault() {
-    locked = true;
-    openCards = [];
-    matchedCount = 0;
-    totalPairs = vault === 1 ? 6 : vault === 2 ? 8 : 10;
-    const cols = vault === 3 ? 5 : 4;
-    const deck = [];
-    for (let i = 0; i < totalPairs; i++) {
-      deck.push({ id: i, glyph: GLYPHS[i], color: COLORS[i] });
-      deck.push({ id: i, glyph: GLYPHS[i], color: COLORS[i] });
-    }
-    for (let i = deck.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [deck[i], deck[j]] = [deck[j], deck[i]];
-    }
-
-    gridWrap.innerHTML = '';
-    const grid = document.createElement('div');
-    grid.className = 'vault-grid';
-    grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
-
-    const cardEls = deck.map(item => {
-      const card = document.createElement('div');
-      card.className = 'vault-card flipped';
-      card.innerHTML = `<div class="vault-inner"><div class="vault-face vault-front">?</div><div class="vault-face vault-back" style="color:${item.color};">${item.glyph}</div></div>`;
-      card.onclick = () => onFlip(card, item);
-      grid.appendChild(card);
-      return card;
-    });
-    gridWrap.appendChild(grid);
-
-    setHud(score, `V${vault}`, `${streak}x`, `${Math.ceil(timeLeft)}s`, { round: 'Vault', extra: 'Streak', lives: 'Timer' });
-    setBanner(`SCAN PEEK: Memorize ${totalPairs} neon pairs before lock...`, 'warn');
-    AudioEngine.flip();
-
-    TimerHub.set(() => {
-      cardEls.forEach(c => c.classList.remove('flipped'));
-      locked = false;
-      setBanner('Vault sealed! Match pairs to build your streak.', 'success');
-    }, 2400 + vault * 350);
-  }
-
-  function onFlip(card, item) {
-    if (locked || card.classList.contains('flipped') || card.classList.contains('matched')) return;
-    card.classList.add('flipped');
-    AudioEngine.flip();
-    openCards.push({ card, item });
-
-    if (openCards.length === 2) {
-      locked = true;
-      const [a, b] = openCards;
-      if (a.item.id === b.item.id) {
-        streak++;
-        peakStreak = Math.max(peakStreak, streak);
-        score += 180 + streak * 80;
-        a.card.classList.add('matched');
-        b.card.classList.add('matched');
-        matchedCount++;
-        AudioEngine.success(streak);
-        burstFromElement(b.card, item.color);
-        openCards = [];
-        locked = false;
-        setHud(score, `V${vault}`, `${streak}x`, `${Math.ceil(timeLeft)}s`);
-
-        if (matchedCount === totalPairs) {
-          locked = true;
-          const timeBonus = Math.round(timeLeft * 20);
-          score += vault === maxVaults ? timeBonus : 350;
-          AudioEngine.levelUp();
-          CanvasFX.triggerFlare('16, 185, 129');
-          if (vault >= maxVaults) {
-            TimerHub.set(() => showSummary('vault', score, `Cleared All Vaults • Peak Streak ${peakStreak}x`), 600);
-          } else {
-            setBanner(`Vault ${vault} unlocked! +350 bonus`, 'success');
-            vault++;
-            TimerHub.set(buildVault, 900);
-          }
-        }
-      } else {
-        streak = 0;
-        AudioEngine.shield();
-        setHud(score, `V${vault}`, '0x', `${Math.ceil(timeLeft)}s`);
-        TimerHub.set(() => {
-          a.card.classList.remove('flipped');
-          b.card.classList.remove('flipped');
-          openCards = [];
-          locked = false;
-        }, 620);
-      }
-    }
-  }
-
-  buildVault();
-}
-
-function runMindShift(board, isGauntlet) {
-  const PALETTE = [
-    { name: 'CYAN', hex: '#00f0ff' },
-    { name: 'ROSE', hex: '#f43f5e' },
-    { name: 'AMBER', hex: '#f59e0b' },
-    { name: 'EMERALD', hex: '#10b981' },
-    { name: 'VIOLET', hex: '#a855f7' }
-  ];
-  const totalTime = isGauntlet ? 28 : 45;
-  let timeLeft = totalTime, score = 0, combo = 0, peakCombo = 0, correctCount = 0;
-  let mode = 'ink', untilSwitch = 4, targetIdx = 0, finished = false;
-
-  board.innerHTML = '';
-  const timerTrack = document.createElement('div');
-  timerTrack.className = 'timer-track';
-  const timerFill = document.createElement('div');
-  timerFill.className = 'timer-fill';
-  timerTrack.appendChild(timerFill);
-
-  const card = document.createElement('div');
-  card.className = 'shift-card';
-  const ruleTag = document.createElement('div');
-  ruleTag.className = 'shift-rule ink';
-  const wordEl = document.createElement('div');
-  wordEl.className = 'shift-word';
-  card.appendChild(ruleTag);
-  card.appendChild(wordEl);
-
-  const btnRow = document.createElement('div');
-  btnRow.className = 'shift-buttons';
-  PALETTE.forEach((p, idx) => {
-    const b = document.createElement('button');
-    b.className = 'shift-btn';
-    b.style.borderColor = p.hex;
-    b.style.color = p.hex;
-    b.textContent = `${idx + 1}. ${p.name}`;
-    b.onclick = () => answer(idx, b);
-    btnRow.appendChild(b);
-  });
-
-  board.appendChild(timerTrack);
-  board.appendChild(card);
-  board.appendChild(btnRow);
-
-  function nextStimulus() {
-    untilSwitch--;
-    if (untilSwitch <= 0) {
-      mode = mode === 'ink' ? 'word' : 'ink';
-      untilSwitch = 4 + Math.floor(Math.random() * 4);
-      AudioEngine.flip();
-      CanvasFX.triggerFlare(mode === 'ink' ? '0, 240, 255' : '245, 158, 11');
-      setBanner(mode === 'ink' ? 'RULE SHIFT: Match the INK COLOR!' : 'RULE SHIFT: Match the WRITTEN WORD!', 'warn');
-    }
-    const wordIdx = Math.floor(Math.random() * PALETTE.length);
-    let inkIdx = Math.floor(Math.random() * PALETTE.length);
-    if (Math.random() < 0.78 && inkIdx === wordIdx) inkIdx = (inkIdx + 1 + Math.floor(Math.random() * 4)) % PALETTE.length;
-    targetIdx = mode === 'ink' ? inkIdx : wordIdx;
-
-    ruleTag.textContent = mode === 'ink' ? 'MATCH INK COLOR' : 'MATCH WORD TEXT';
-    ruleTag.className = 'shift-rule ' + mode;
-    wordEl.textContent = PALETTE[wordIdx].name;
-    wordEl.style.color = PALETTE[inkIdx].hex;
-  }
-
-  function answer(idx, btnEl) {
-    if (finished) return;
-    if (idx === targetIdx) {
-      combo++;
-      peakCombo = Math.max(peakCombo, combo);
-      correctCount++;
-      score += 90 + Math.min(combo, 10) * 25;
-      AudioEngine.success(combo);
-      burstFromElement(btnEl || wordEl, PALETTE[idx].hex);
-    } else {
-      combo = 0;
-      timeLeft = Math.max(0, timeLeft - 2);
-      shakeStage();
-      AudioEngine.error();
-      setBanner('Mismatch! -2.0s penalty', 'danger');
-    }
-    setHud(score, correctCount, `${combo}x`, `${Math.ceil(timeLeft)}s`, { round: 'Hits', extra: 'Combo', lives: 'Timer' });
-    nextStimulus();
-  }
-
-  keyHandler = e => {
-    const n = Number(e.key);
-    if (n >= 1 && n <= 5) answer(n - 1, btnRow.children[n - 1]);
-  };
-  window.addEventListener('keydown', keyHandler);
-
-  setBanner('Match the active rule as fast as you can! Keys 1-5 supported.');
-  setHud(0, 0, '0x', `${totalTime}s`, { round: 'Hits', extra: 'Combo', lives: 'Timer' });
-  nextStimulus();
-
-  TimerHub.every(() => {
-    timeLeft = Math.max(0, +(timeLeft - 0.1).toFixed(1));
-    timerFill.style.width = `${(timeLeft / totalTime) * 100}%`;
-    setHud(score, correctCount, `${combo}x`, `${Math.ceil(timeLeft)}s`);
-    if (timeLeft <= 0 && !finished) {
-      finished = true;
-      AudioEngine.levelUp();
-      showSummary('shift', score, `${correctCount} Correct • Peak Combo ${peakCombo}x`);
-    }
-  }, 100);
-}
-
-function runPathTracer(board, isGauntlet) {
-  let round = 1, score = 0, shields = 2, path = [], stepIdx = 0, locked = true;
-  const maxRounds = isGauntlet ? 3 : 99;
-
-  function generatePath(size, len) {
-    for (let attempt = 0; attempt < 80; attempt++) {
-      const start = Math.floor(Math.random() * size * size);
-      const res = [start];
-      const used = new Set([start]);
-      while (res.length < len) {
-        const cur = res[res.length - 1];
-        const r = Math.floor(cur / size), c = cur % size;
-        const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
-        const opts = [];
-        dirs.forEach(([dr, dc]) => {
-          const nr = r + dr, nc = c + dc;
-          if (nr >= 0 && nr < size && nc >= 0 && nc < size) {
-            const nxt = nr * size + nc;
-            if (!used.has(nxt)) opts.push(nxt);
-          }
-        });
-        if (!opts.length) break;
-        const pick = opts[Math.floor(Math.random() * opts.length)];
-        used.add(pick);
-        res.push(pick);
-      }
-      if (res.length === len) return res;
-    }
-    return [0, 1, 2, 3];
-  }
-
-  function startRound() {
-    locked = true;
-    stepIdx = 0;
-    const size = round <= 3 ? 4 : round <= 6 ? 5 : 6;
-    const len = Math.min(size * size - 3, 3 + round);
-    path = generatePath(size, len);
-
-    setHud(score, round, `${len} nodes`, shields, { round: 'Round', extra: 'Circuit', lives: 'Shields' });
-    setBanner(`Track the ${len}-node energy spark...`);
-
-    board.innerHTML = '';
-    const grid = document.createElement('div');
-    grid.className = 'matrix-grid';
-    grid.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
-
-    const cells = [];
-    for (let i = 0; i < size * size; i++) {
-      const cell = document.createElement('div');
-      cell.className = 'matrix-cell';
-      cell.onclick = () => onNodeClick(i, cell);
-      grid.appendChild(cell);
-      cells.push(cell);
-    }
-    board.appendChild(grid);
-
-    const stepMs = Math.max(300, 480 - round * 18);
-    path.forEach((nodeIdx, i) => {
-      TimerHub.set(() => {
-        if (i > 0) {
-          cells[path[i - 1]].classList.remove('path-head');
-          cells[path[i - 1]].classList.add('path-trail');
-        }
-        cells[nodeIdx].classList.add('path-head');
-        cells[nodeIdx].textContent = i === 0 ? 'S' : '';
-        AudioEngine.playNote(i % 6, 0.16);
-      }, 450 + i * stepMs);
-    });
-
-    TimerHub.set(() => {
-      cells.forEach(c => {
-        c.classList.remove('path-head', 'path-trail');
-        c.textContent = '';
-      });
-      locked = false;
-      setBanner('Reconstruct the exact circuit from start to finish!', 'success');
-    }, 650 + path.length * stepMs);
-  }
-
-  function onNodeClick(idx, cell) {
-    if (locked) return;
-    if (idx === path[stepIdx]) {
-      cell.classList.add('correct');
-      cell.textContent = stepIdx + 1;
-      score += 110 + stepIdx * 20;
-      stepIdx++;
-      AudioEngine.success(stepIdx);
-      burstFromElement(cell, '#f59e0b');
-      setHud(score, round, `${stepIdx}/${path.length}`, shields);
-
-      if (stepIdx === path.length) {
-        locked = true;
-        score += round * 180;
-        AudioEngine.levelUp();
-        CanvasFX.triggerFlare('245, 158, 11');
-        setHud(score, round, `${path.length}/${path.length}`, shields);
-        if (round >= maxRounds) {
-          TimerHub.set(() => showSummary('path', score, `Traced ${path.length}-Node Circuit`), 650);
-        } else {
-          setBanner('Circuit restored!', 'success');
-          round++;
-          TimerHub.set(startRound, 850);
-        }
-      }
-    } else {
-      shields -= 1;
-      cell.classList.add('wrong');
-      shakeStage();
-      burstFromElement(cell, '#f43f5e');
-      setHud(score, round, `${stepIdx}/${path.length}`, Math.max(0, shields));
-      if (shields <= 0) {
-        locked = true;
-        AudioEngine.error();
-        setBanner('Circuit short-circuited!', 'danger');
-        TimerHub.set(() => showSummary('path', score, `Reached Round ${round} (${path.length} Nodes)`), 750);
-      } else {
-        AudioEngine.shield();
-        setBanner(`Wrong node! Shield active — find step ${stepIdx + 1}`, 'warn');
-        TimerHub.set(() => cell.classList.remove('wrong'), 450);
-      }
-    }
-  }
-
-  startRound();
-}
-
-function renderRadar() {
-  const svg = document.getElementById('radarSvg');
-  const cx = 160, cy = 160, r = 104;
-  const st = Store.get();
-  const labels = ['Spatial', 'Photo', 'Working', 'Vault', 'Reflex', 'Circuit'];
-  let html = '';
-
-  for (let ring = 1; ring <= 4; ring++) {
-    const rr = (r * ring) / 4;
-    const pts = [];
-    for (let i = 0; i < 6; i++) {
-      const ang = ((-90 + i * 60) * Math.PI) / 180;
-      pts.push(`${(cx + rr * Math.cos(ang)).toFixed(1)},${(cy + rr * Math.sin(ang)).toFixed(1)}`);
-    }
-    html += `<polygon points="${pts.join(' ')}" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="1"/>`;
-  }
-
-  const valPts = [];
-  const dots = [];
-  GAMES.forEach((g, i) => {
-    const ang = ((-90 + i * 60) * Math.PI) / 180;
-    const ax = cx + r * Math.cos(ang);
-    const ay = cy + r * Math.sin(ang);
-    html += `<line x1="${cx}" y1="${cy}" x2="${ax.toFixed(1)}" y2="${ay.toFixed(1)}" stroke="rgba(148,163,184,0.2)" stroke-width="1"/>`;
-
-    const lx = cx + (r + 26) * Math.cos(ang);
-    const ly = cy + (r + 22) * Math.sin(ang);
-    html += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="#cbd5e1" font-size="11" font-weight="600" text-anchor="middle" dominant-baseline="middle">${labels[i]}</text>`;
-
-    const norm = Math.max(0.08, Math.min(1, (st.best[g.id] || 0) / g.cap));
-    const vx = cx + r * norm * Math.cos(ang);
-    const vy = cy + r * norm * Math.sin(ang);
-    valPts.push(`${vx.toFixed(1)},${vy.toFixed(1)}`);
-    dots.push(`<circle cx="${vx.toFixed(1)}" cy="${vy.toFixed(1)}" r="4.5" fill="${g.accent}" stroke="#fff" stroke-width="1.5"/>`);
-  });
-
-  html += `<polygon points="${valPts.join(' ')}" fill="rgba(0,240,255,0.24)" stroke="#00f0ff" stroke-width="2.2"/>`;
-  html += dots.join('');
-  svg.innerHTML = html;
-}
-
-function refreshUI() {
-  const st = Store.get();
-  const bpi = Store.bpi();
-  document.getElementById('headerCallsign').textContent = st.callsign;
-  document.getElementById('heroBpi').textContent = bpi;
-  document.getElementById('heroBpiFill').style.width = `${Math.min(100, bpi / 10)}%`;
-  document.getElementById('statRuns').textContent = st.sessions;
-  document.getElementById('statGauntlet').textContent = st.gauntletBest;
-
-  const overallLb = Store.getLeaderboard('bpi');
-  const myRank = overallLb.findIndex(x => x.isMe) + 1;
-  document.getElementById('statRank').textContent = `#${myRank}`;
-
-  const grid = document.getElementById('gamesGrid');
-  grid.innerHTML = GAMES.map(g => `
-    <div class="game-card" style="--accent:${g.accent};">
-      <div>
-        <div class="game-card-top">
-          <div class="game-icon" style="color:${g.accent};">${g.icon}</div>
-          <span class="domain-badge">${g.domain}</span>
-        </div>
-        <h3 style="margin-top:12px;">${g.name}</h3>
-        <p>${g.desc}</p>
-      </div>
-      <div class="game-card-foot">
-        <div class="best-score-tag">Best: <strong>${st.best[g.id] || 0}</strong></div>
-        <button class="btn btn-primary" style="padding:8px 16px;font-size:0.84rem;" data-play="${g.id}">Play</button>
-      </div>
-    </div>
-  `).join('');
-
-  grid.querySelectorAll('[data-play]').forEach(btn => {
-    btn.onclick = () => { AudioEngine.click(); launchGame(btn.dataset.play, false); };
-  });
-
-  const dailyStages = getDailyGauntletStages();
-  document.getElementById('gauntletDateTag').textContent = `DAILY PROTOCOL • ${todayKey()}`;
-  document.getElementById('gauntletTodayBest').textContent = st.gauntletToday.date === todayKey() ? st.gauntletToday.score : 0;
-  document.getElementById('gauntletPreview').innerHTML = dailyStages.map((id, i) => {
-    const g = GAMES.find(x => x.id === id);
-    return `
-      <div class="gauntlet-step">
-        <div class="step-num">STAGE 0${i + 1}</div>
-        <h4>${g.icon} ${g.name}</h4>
-        <p>${g.domain}</p>
-      </div>
-    `;
-  }).join('');
-
-  document.getElementById('profileBpiLabel').textContent = `BPI ${bpi}`;
-  document.getElementById('callsignInput').value = st.callsign;
-  renderRadar();
-
-  document.getElementById('personalBestsGrid').innerHTML = GAMES.map(g => `
-    <div class="mini-stat" style="padding:12px;border:1px solid rgba(255,255,255,0.07);">
-      <strong style="color:${g.accent};">${st.best[g.id] || 0}</strong>
-      <span>${g.name}</span>
-    </div>
-  `).join('');
-
-  const histBody = document.getElementById('historyBody');
-  if (st.history.length === 0) {
-    histBody.innerHTML = '<tr><td colspan="4" style="color:var(--muted);text-align:center;padding:18px;">Complete any cognitive module to log your first neural session.</td></tr>';
-  } else {
-    histBody.innerHTML = st.history.slice(0, 8).map(h => {
-      const label = h.gameId === 'gauntlet' ? 'Daily Gauntlet' : (GAMES.find(x => x.id === h.gameId)?.name || h.gameId);
-      return `<tr><td>${label}</td><td style="font-family:var(--font-display);color:var(--cyan);">${h.score}</td><td style="color:var(--muted);">${h.detail}</td><td style="color:var(--muted);">${h.ts}</td></tr>`;
-    }).join('');
-  }
-
-  const filters = [
-    { id: 'bpi', label: 'Overall BPI' },
-    { id: 'gauntlet', label: 'Daily Gauntlet' },
-    ...GAMES.map(g => ({ id: g.id, label: g.name }))
-  ];
-  const filterWrap = document.getElementById('lbFilters');
-  filterWrap.innerHTML = filters.map(f => `
-    <button class="nav-btn ${currentLbFilter === f.id ? 'active' : ''}" data-lb="${f.id}">${f.label}</button>
-  `).join('');
-  filterWrap.querySelectorAll('[data-lb]').forEach(b => {
-    b.onclick = () => {
-      AudioEngine.click();
-      currentLbFilter = b.dataset.lb;
-      refreshUI();
-    };
-  });
-
-  const activeLabel = filters.find(f => f.id === currentLbFilter)?.label || 'Overall BPI';
-  const rows = Store.getLeaderboard(currentLbFilter);
-  document.getElementById('leaderboardBody').innerHTML = rows.map((r, i) => `
-    <tr class="${r.isMe ? 'me-row' : ''}">
-      <td style="font-family:var(--font-display);">#${i + 1}</td>
-      <td>${r.name}${r.isMe ? ' (YOU)' : ''}</td>
-      <td style="color:var(--muted);">${activeLabel}</td>
-      <td style="font-family:var(--font-display);color:var(--cyan);">${r.score}</td>
-    </tr>
-  `).join('');
-}
-
-function startDailyGauntlet() {
-  AudioEngine.click();
-  const stages = getDailyGauntletStages();
-  gauntletSession = { stages, index: 0, total: 0 };
-  launchGame(stages[0], true);
-}
-
-document.querySelectorAll('.nav-btn[data-view]').forEach(btn => {
-  btn.onclick = () => { AudioEngine.click(); switchView(btn.dataset.view); };
-});
-document.getElementById('brandHome').onclick = () => { AudioEngine.click(); switchView('arena'); };
-document.getElementById('headerCallsign').onclick = () => { AudioEngine.click(); switchView('profile'); };
-document.getElementById('exitStageBtn').onclick = () => { AudioEngine.click(); switchView('arena'); };
-document.getElementById('heroStartGauntlet').onclick = startDailyGauntlet;
-document.getElementById('startGauntletBtn').onclick = startDailyGauntlet;
-document.getElementById('heroRandomGame').onclick = () => {
-  AudioEngine.click();
-  const pick = GAMES[Math.floor(Math.random() * GAMES.length)];
-  launchGame(pick.id, false);
+$('sequenceDisplay').textContent=state.seq[i];
+$('phaseText').textContent=`Digit ${i+1} of ${state.seq.length}`;
+i++;
+state.timer=setTimeout(show,Math.max(500,1000-state.round*45));
 };
-document.getElementById('sfxToggle').onclick = function () {
-  const on = AudioEngine.toggleSfx();
-  this.textContent = on ? 'SFX: ON' : 'SFX: OFF';
-  this.classList.toggle('active', on);
-};
-document.getElementById('droneToggle').onclick = function () {
-  const on = AudioEngine.toggleDrone();
-  this.textContent = on ? 'Drone: ON' : 'Drone: OFF';
-  this.classList.toggle('active', on);
-};
-document.getElementById('saveCallsignBtn').onclick = () => {
-  const val = document.getElementById('callsignInput').value;
-  if (Store.setCallsign(val)) {
-    AudioEngine.success(3);
-    refreshUI();
-  }
-};
-document.getElementById('resetDataBtn').onclick = () => {
-  if (confirm('Reset all local personal bests and match history?')) {
-    Store.reset();
-    AudioEngine.shield();
-    refreshUI();
-  }
-};
+state.timer=setTimeout(show,700);
+}
 
-refreshUI();
+function checkSequence(){
+if(state.phase!=='input')return;
+let v=$('seqInput').value.replace(/\D/g,'');
+if(!v){msg('Enter the sequence first.');return}
+finishRound(v===state.seq.join(''),12+state.round*2);
+}
+
+// WORD VAULT
+function wordRound(){
+let n=Math.min(4+Math.floor((state.round-1)/2),9);
+let pool=[...wordBank].sort(()=>Math.random()-.5);
+state.words=pool.slice(0,n);
+state.target=state.words;
+let decoys=pool.slice(n,n+4);
+state.options=[...state.words,...decoys].sort(()=>Math.random()-.5);
+state.selected=[];
+setStage(`<p class="instruction">Study these words carefully. You will need to recognise them among a mixed group.</p>
+<div class="wordchips">${state.words.map(w=>`<span class="word">${w}</span>`).join('')}</div>
+<div class="instruction" id="phaseText">Memorise the words…</div>`);
+setActions('<button class="secondary" onclick="endGame()">END SESSION</button>');
+state.phase='show';
+state.timer=setTimeout(()=>{
+state.phase='input';
+setStage(`<p class="instruction">Select every word you remember seeing. Avoid the decoys, then submit.</p>
+<div class="wordchips">${state.options.map(w=>`<button class="word" onclick="toggleWord(this,'${w}')">${w}</button>`).join('')}</div>`);
+setActions('<button class="primary" onclick="checkWords()">SUBMIT RECALL</button><button class="secondary" onclick="endGame()">END SESSION</button>');
+},Math.max(2500,5000-state.round*180));
+}
+
+function toggleWord(el,w){
+if(state.phase!=='input')return;
+if(state.selected.includes(w)){
+state.selected=state.selected.filter(x=>x!==w);
+el.classList.remove('picked');
+}else{
+state.selected.push(w);
+el.classList.add('picked');
+}
+}
+
+function checkWords(){
+if(state.phase!=='input')return;
+let ok=state.selected.length===state.target.length&&state.selected.every(w=>state.target.includes(w));
+finishRound(ok,12+state.round*2);
+}
+
+// FOCUS N-BACK
+function nbackRound(){
+let length=8;
+state.nstream=[];
+for(let i=0;i<length;i++){
+let v;
+if(i>=2&&Math.random()<.35)v=state.nstream[i-2];
+else{
+do{v=Math.floor(Math.random()*9)}
+while(i>=2&&v===state.nstream[i-2]);
+}
+state.nstream.push(v);
+}
+state.nturn=0;
+state.nhits=0;
+state.nanswers=0;
+state.ncorrect=0;
+setStage(`<p class="instruction">A tile will flash in one of nine positions. Press <b>MATCH</b> if it is in the same position as two turns ago. Otherwise press <b>NO MATCH</b>.</p>
+<div class="grid" id="nboard" style="grid-template-columns:repeat(3,64px)">${Array.from({length:9},(_,i)=>`<div class="cell" id="n${i}"></div>`).join('')}</div>
+<div class="big" id="nturn">READY</div>
+<div class="instruction" id="phaseText">Watch the sequence and respond each turn.</div>`);
+setActions('<button class="secondary" onclick="endGame()">END SESSION</button>');
+state.phase='nback';
+state.timer=setTimeout(showNback,900);
+}
+
+function showNback(){
+if(state.nturn>=state.nstream.length){
+let ok=state.ncorrect===state.nanswers;
+finishRound(ok,10+state.round*2);
+return;
+}
+let v=state.nstream[state.nturn];
+document.querySelectorAll('#nboard .cell').forEach(x=>x.classList.remove('lit'));
+$('n'+v).classList.add('lit');
+$('nturn').textContent=`${state.nturn+1} / ${state.nstream.length}`;
+if(state.nturn<2){
+$('phaseText').textContent='Remember this position…';
+state.timer=setTimeout(()=>{
+state.nturn++;
+showNback();
+},850);
+}else{
+$('phaseText').textContent='Same as 2 turns ago?';
+setActions('<button class="primary" onclick="answerNback(true)">MATCH</button><button class="secondary" onclick="answerNback(false)">NO MATCH</button>');
+state.phase='answer';
+state.timer=setTimeout(()=>{
+if(state.phase==='answer')answerNback(false);
+},2200);
+}
+}
+
+function answerNback(match){
+if(state.phase!=='answer')return;
+let actual=state.nstream[state.nturn]===state.nstream[state.nturn-2];
+if(match===actual)state.ncorrect++;
+state.nanswers++;
+state.phase='nback';
+state.nturn++;
+setActions('<button class="secondary" onclick="endGame()">END SESSION</button>');
+state.timer=setTimeout(showNback,350);
+}
+
+loadStats();
 </script>
 </body>
 </html>
