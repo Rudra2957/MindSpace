@@ -15,10 +15,6 @@ Open `index.html` in a modern browser. No build step or package installation is 
 
 Progress, personal bests, and match history are stored in the browser's local storage on that device.
 
-## Project reference
-
-Original shared reference: https://share.gemini.google/TwjdxlJFYFMG
-
 ## Deployment
 
 This is a static site. It can be hosted with GitHub Pages by enabling Pages for the repository's `main` branch and selecting the root folder.
