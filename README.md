@@ -1,20 +1,24 @@
-# MindGrid
+# MindSpace
 
-MindGrid is a browser-based cognitive training arena with six mini-games:
+**MindSpace** is a browser-based brain-training game designed to help you practise memory, focus, pattern recognition, and quick thinking through six mini-games.
 
-- Matrix Recall — spatial memory
-- Chimp Flash — photographic number recall
-- Synapse Echo — working memory and sequence recall
-- Mnemonic Vault — visual pair matching
-- Mind Shift — Stroop-style executive reflex
-- Path Tracer — sequential route memory
+## Games
+
+- **Matrix Recall** — train spatial memory by remembering grid patterns.
+- **Chimp Flash** — practise photographic number recall.
+- **Synapse Echo** — strengthen working memory and sequence recall.
+- **Mnemonic Vault** — improve visual memory with pair matching.
+- **Mind Shift** — sharpen executive control and reflexes with a Stroop-style challenge.
+- **Path Tracer** — practise sequential and route memory.
 
 ## Run locally
 
-Open `index.html` in a modern browser. No build step or package installation is required.
+1. Clone or download this repository.
+2. Open `index.html` in a modern web browser.
+3. Start playing — no build step or package installation is required.
 
-Progress, personal bests, and match history are stored in the browser's local storage on that device.
+Your progress, personal bests, and match history are saved in your browser's local storage on that device.
 
 ## Deployment
 
-This is a static site. It can be hosted with GitHub Pages by enabling Pages for the repository's `main` branch and selecting the root folder.
+MindSpace is a static website and can be hosted with **GitHub Pages**. In the repository settings, open **Pages**, choose the `main` branch and the root (`/`) folder as the deployment source, and save.
