@@ -8,11 +8,11 @@ MindGrid is a high-performance web application designed to train, test, and expa
 
 1. **🎨 Color Tune Melody**
    - Audio-visual memory training with 6 glowing color pads.
-   - Generates randomized musical sequences using Web Audio API tones (C4, E4, G4, C5, E5, G5). Repeat the melody in exact order to level up!
+   - Generates randomized musical sequences using Web Audio API tones. Repeat the melody in exact order to level up!
 
 2. **👁️ 15-Second Multi-Item Recall**
    - Test your visual observation and total recall speed.
-   - Memorize items (Pizza, Virat Kohli, Moon, Football, Ferrari, Rocket, etc.) in 15 seconds before they vanish, then type all remembered items to calculate your accuracy score.
+   - Memorize 1-word items (Pizza, Virat Kohli, Moon, Football, Ferrari, Rocket, etc.) in 15 seconds before they vanish, then type all remembered items to calculate your accuracy score.
 
 3. **🎴 Dynamic Match Matrix (Up to 8x8 Grid)**
    - Expandable pair-matching grid ranging from 4x4 up to 8x8 (64 cards / 32 pairs).
@@ -29,15 +29,17 @@ MindGrid is a high-performance web application designed to train, test, and expa
 
 ---
 
-## 🚀 Play Game Live on Chrome 
+## 🚀 Play Game Live on Chrome
 
- For Play game Click Here: 
-   👉 **file:///Users/rudra/Library/Application%20Support/Claude-3p/local-agent-mode-sessions/157c56e2/00000000/9d91c0ae/outputs/MindGrid.html**
+Click below to play the live game hosted on GitHub Pages:
+👉 **[Play MindGrid Live on Chrome](https://rudra.github.io/mindgrid/)**
+
+*(Note: To activate this link on GitHub, rename `MindGrid.html` to `index.html` in your repository, go to **Settings** → **Pages**, set branch to `main` and folder to `/ (root)`, and click Save).*
 
 ---
 
 ## 🛠️ Tech Stack
 - **React 18 & Babel** (via UMD scripts for zero-build setup)
 - **Tailwind CSS** (vibrant glassmorphism UI with Light Sky Blue and Dark mode toggle)
-- **Web Audio API** (synthesized sound effects for feedback, success arpeggios, and musical tones)
+- **Web Audio API** (synthesized sound effects for feedback and musical tones)
 - **HTML5 / JavaScript (ES6+)**
