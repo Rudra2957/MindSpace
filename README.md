@@ -29,13 +29,10 @@ MindGrid is a high-performance web application designed to train, test, and expa
 
 ---
 
-## 🚀 Play Game Live on Chrome (GitHub Pages)
+## 🚀 Play Game Live on Chrome 
 
-To launch the live game on GitHub:
-1. In your GitHub repository, go to **Settings** → **Pages**.
-2. Under **Build and deployment**, select `main` branch and `/ (root)` folder, then click **Save**.
-3. Your game is live at:
-   👉 **`https://YOUR_GITHUB_USERNAME.github.io/YOUR_REPO_NAME/`**
+ For Play game Click Here: 
+   👉 **file:///Users/rudra/Library/Application%20Support/Claude-3p/local-agent-mode-sessions/157c56e2/00000000/9d91c0ae/outputs/MindGrid.html**
 
 ---
 
