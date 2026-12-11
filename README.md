@@ -1,6 +1,6 @@
 # 🧠 MindGrid — Advanced Cognitive & Memory Enhancement Platform
 
-MindGrid is a high-performance, feature-rich web application designed to train, test, and expand working memory capacity, visuospatial scratchpad retention, audio-visual sequence recall, and mnemonic techniques.
+MindGrid is a high-performance web application designed to train, test, and expand working memory capacity, visuospatial scratchpad retention, audio-visual sequence recall, and mnemonic techniques.
 
 ---
 
@@ -29,10 +29,13 @@ MindGrid is a high-performance, feature-rich web application designed to train, 
 
 ---
 
-## 🚀 Play Game Live on Chrome
+## 🚀 Play Game Live on Chrome (GitHub Pages)
 
-You can play MindGrid instantly in your browser:
-👉 **[Play MindGrid Live / View App](https://raw.githack.com/rudra/mindgrid/main/MindGrid.html)** *(or download `MindGrid.html` and open it directly in Chrome)*
+To launch the live game on GitHub:
+1. In your GitHub repository, go to **Settings** → **Pages**.
+2. Under **Build and deployment**, select `main` branch and `/ (root)` folder, then click **Save**.
+3. Your game is live at:
+   👉 **`https://YOUR_GITHUB_USERNAME.github.io/YOUR_REPO_NAME/`**
 
 ---
 
