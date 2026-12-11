@@ -1,24 +1,43 @@
-# MindSpace
+# 🧠 MindGrid — Advanced Cognitive & Memory Enhancement Platform
 
-**MindSpace** is a browser-based brain-training game designed to help you practise memory, focus, pattern recognition, and quick thinking through six mini-games.
+MindGrid is a high-performance, feature-rich web application designed to train, test, and expand working memory capacity, visuospatial scratchpad retention, audio-visual sequence recall, and mnemonic techniques.
 
-## Games
+---
 
-- **Matrix Recall** — train spatial memory by remembering grid patterns.
-- **Chimp Flash** — practise photographic number recall.
-- **Synapse Echo** — strengthen working memory and sequence recall.
-- **Mnemonic Vault** — improve visual memory with pair matching.
-- **Mind Shift** — sharpen executive control and reflexes with a Stroop-style challenge.
-- **Path Tracer** — practise sequential and route memory.
+## ✨ Features & Training Modules
 
-## Run locally
+1. **🎨 Color Tune Melody**
+   - Audio-visual memory training with 6 glowing color pads.
+   - Generates randomized musical sequences using Web Audio API tones (C4, E4, G4, C5, E5, G5). Repeat the melody in exact order to level up!
 
-1. Clone or download this repository.
-2. Open `index.html` in a modern web browser.
-3. Start playing — no build step or package installation is required.
+2. **👁️ 15-Second Multi-Item Recall**
+   - Test your visual observation and total recall speed.
+   - Memorize items (Pizza, Virat Kohli, Moon, Football, Ferrari, Rocket, etc.) in 15 seconds before they vanish, then type all remembered items to calculate your accuracy score.
 
-Your progress, personal bests, and match history are saved in your browser's local storage on that device.
+3. **🎴 Dynamic Match Matrix (Up to 8x8 Grid)**
+   - Expandable pair-matching grid ranging from 4x4 up to 8x8 (64 cards / 32 pairs).
+   - Dynamic symbol shuffling refreshes card sets every round.
 
-## Deployment
+4. **🔢 Digit Span Sequence**
+   - Working memory chunking exercise. Recalls flashing number streams with adaptive level progression.
 
-MindSpace is a static website and can be hosted with **GitHub Pages**. In the repository settings, open **Pages**, choose the `main` branch and the root (`/`) folder as the deployment source, and save.
+5. **⚡ Spatial Grid Matrix**
+   - Visuospatial memory trainer with expanding grid coordinates (3x3 up to 5x5).
+
+6. **🏛️ Memory Palace & Mnemonic Lab**
+   - Interactive masterclass covering the Ancient Greek **Method of Loci** and **Number Pegging** systems.
+
+---
+
+## 🚀 Play Game Live on Chrome
+
+You can play MindGrid instantly in your browser:
+👉 **[Play MindGrid Live / View App](https://raw.githack.com/rudra/mindgrid/main/MindGrid.html)** *(or download `MindGrid.html` and open it directly in Chrome)*
+
+---
+
+## 🛠️ Tech Stack
+- **React 18 & Babel** (via UMD scripts for zero-build setup)
+- **Tailwind CSS** (vibrant glassmorphism UI with Light Sky Blue and Dark mode toggle)
+- **Web Audio API** (synthesized sound effects for feedback, success arpeggios, and musical tones)
+- **HTML5 / JavaScript (ES6+)**
